@@ -4308,11 +4308,9 @@
         }
         bindGalleryThumbs();
 
-        // WhatsApp float (demo — no number wired)
-        var waToast = document.getElementById("waToast");
+        // WhatsApp float — store WhatsApp number wired (owner, 2026-11-29)
         document.getElementById("waBtn").addEventListener("click", function () {
-          waToast.classList.add("show");
-          setTimeout(function () { waToast.classList.remove("show"); }, 3200);
+          window.open("https://wa.me/923086244791?text=" + encodeURIComponent("Assalam-o-Alaikum! I want to order from Herbal & Unique."), "_blank", "noopener");
         });
 
         // Arriving with #disclaimer in the URL (e.g. an older shared link)
