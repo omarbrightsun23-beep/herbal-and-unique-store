@@ -1118,6 +1118,23 @@
         }, true);
       })();
     </script>
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1679841039560299');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1679841039560299&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
   </head>
   <body>
     <div class="announce">FREE Shipping in <span>Pakistan</span> &nbsp;·&nbsp; Cash on Delivery</div>
@@ -2572,6 +2589,7 @@
         var ORDER_EMAIL = "omarbrightsun23@gmail.com";
         var ORDER_ENDPOINT = "https://formsubmit.co/ajax/omarbrightsun23@gmail.com";
         function sendOrderEmail(orderData, orderId, confirmEl) {
+          try { if (window.fbq) fbq('track', 'Lead'); } catch (e) {}
           var statusEl = null;
           if (confirmEl) {
             statusEl = document.createElement("span");
@@ -4310,6 +4328,7 @@
 
         // WhatsApp float — store WhatsApp number wired (owner, 2026-11-29)
         document.getElementById("waBtn").addEventListener("click", function () {
+          try { if (window.fbq) fbq('track', 'Contact'); } catch (e) {}
           window.open("https://wa.me/923086244791", "_blank", "noopener");
         });
 
