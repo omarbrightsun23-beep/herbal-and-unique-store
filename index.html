@@ -1838,6 +1838,8 @@
               <div class="kpi-card"><div class="kpi-label">Waiting to confirm</div><div class="kpi-value" id="kpiPending">0</div><div class="kpi-sub">New orders needing action</div></div>
               <div class="kpi-card"><div class="kpi-label">Average order value</div><div class="kpi-value" id="kpiAov">Rs 0</div><div class="kpi-sub">Total sales per counted order · excl. cancelled &amp; returned</div></div>
               <div class="kpi-card"><div class="kpi-label">Returns</div><div class="kpi-value" id="kpiReturns">0</div><div class="kpi-sub" id="kpiReturnsSub">Returned orders (excluded from sales)</div></div>
+              <div class="kpi-card"><div class="kpi-label">Visitors today</div><div class="kpi-value" id="kpiVisitorsToday">—</div><div class="kpi-sub">Store visits today · counter started 3 Dec 2026</div></div>
+              <div class="kpi-card"><div class="kpi-label">Total visitors</div><div class="kpi-value" id="kpiVisitorsTotal">—</div><div class="kpi-sub">All store visits since 3 Dec 2026 · approximate — one count per visitor session</div></div>
             </div>
             <div class="dash-cols">
               <div class="dash-panel">
@@ -3172,6 +3174,24 @@
           var badge = document.getElementById("dashOrderBadge");
           badge.textContent = String(pending);
           badge.classList.toggle("hide", pending === 0);
+          loadVisitorStats();
+        }
+
+        var huVisitorsLoaded = false;
+        function loadVisitorStats() {
+          if (huVisitorsLoaded) return;
+          huVisitorsLoaded = true;
+          var NS = "hu-store1-11ef75eb283c52e4";
+          var d = new Date(); var p = function (n) { return (n < 10 ? "0" : "") + n; };
+          var day = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+          function fill(id, url) {
+            fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+              var el = document.getElementById(id);
+              if (el) el.textContent = String(j && typeof j.value === "number" ? j.value : 0);
+            }).catch(function () {});
+          }
+          fill("kpiVisitorsTotal", "https://abacus.jasoncameron.dev/get/" + NS + "/total");
+          fill("kpiVisitorsToday", "https://abacus.jasoncameron.dev/get/" + NS + "/d-" + day);
         }
 
         function renderChart() {
@@ -4416,6 +4436,20 @@
         if (disclaimerSection && window.location.hash === "#disclaimer") {
           setTimeout(function () { disclaimerSection.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120);
         }
+      })();
+    </script>
+    <script>
+      // Visitor counter (owner-approved 2026-12-03): one count per visitor session.
+      (function () {
+        try {
+          if (sessionStorage.getItem("huCounted")) return;
+          sessionStorage.setItem("huCounted", "1");
+          var NS = "hu-store1-11ef75eb283c52e4";
+          var d = new Date(); var p = function (n) { return (n < 10 ? "0" : "") + n; };
+          var day = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+          fetch("https://abacus.jasoncameron.dev/hit/" + NS + "/total").catch(function () {});
+          fetch("https://abacus.jasoncameron.dev/hit/" + NS + "/d-" + day).catch(function () {});
+        } catch (e) {}
       })();
     </script>
   </body>
