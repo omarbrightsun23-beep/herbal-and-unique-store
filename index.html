@@ -2231,7 +2231,7 @@
         // below — never by Web Crypto — so the check works the same in
         // non-secure contexts (plain viewers, file://, sandboxed
         // iframes) where crypto.subtle does not exist.
-        var ownerAuthed = !!window.__pendingOwnerUnlock;
+        var ownerAuthed = !!window.__pendingOwnerUnlock || (function () { try { return window.sessionStorage.getItem("huOwnerAuthed") === "1"; } catch (e) { return false; } })();
         var OWNER_PW_KEY = "hu-owner-password-hash";
         var LEGACY_PW_KEY = "hu-owner-password"; // pre-hash storage key, migrated on first use
         var BUILTIN_OWNER_PW_HASH = "13cc7b40ac7379593c9a3d24756fe8698495ae9740d661b47f37039cdbdd5bdd";
@@ -2406,6 +2406,7 @@
         // the route/auth attributes directly if it somehow does not.
         window.__ownerUnlockAndOpen = function () {
           ownerAuthed = true;
+          try { window.sessionStorage.setItem("huOwnerAuthed", "1"); } catch (e) {}
           window.__pendingOwnerUnlock = true;
           var errEl2 = document.getElementById("loginError");
           if (errEl2) errEl2.classList.remove("show");
@@ -2518,6 +2519,7 @@
             var pw = ownerPasswordInput ? ownerPasswordInput.value : "";
             if (passwordMatches(pw)) {
               ownerAuthed = true;
+              try { window.sessionStorage.setItem("huOwnerAuthed", "1"); } catch (e) {}
               if (loginError) loginError.classList.remove("show");
               if (ownerPasswordInput) ownerPasswordInput.value = "";
               activeRoute = "dashboard";
@@ -2526,6 +2528,7 @@
               try { refreshProductVisibility(); } catch (err) {}
             } else {
               ownerAuthed = false;
+              try { window.sessionStorage.removeItem("huOwnerAuthed"); } catch (e) {}
               syncAuthAttr();
               if (loginError) loginError.classList.add("show");
               if (ownerPasswordInput) { ownerPasswordInput.focus(); ownerPasswordInput.select(); }
@@ -2541,6 +2544,7 @@
         if (ownerLogoutBtn) {
           ownerLogoutBtn.addEventListener("click", function () {
             ownerAuthed = false;
+            try { window.sessionStorage.removeItem("huOwnerAuthed"); } catch (e) {}
             syncAuthAttr();
             if (ownerPasswordInput) ownerPasswordInput.value = "";
             if (loginError) loginError.classList.remove("show");
