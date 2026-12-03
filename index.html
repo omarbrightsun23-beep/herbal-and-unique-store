@@ -2927,6 +2927,26 @@
           { id: 1000, ago: 4, time: "2:10 pm", source: "Store", customer: "Tariq Aziz", phone: "0322-9081726", address: "House 54, Street 7, Satellite Town", landmark: "Near Satellite Town Market", city: "Gujranwala", items: [{ name: "PROLAN", qty: 1, price: 3000 }], status: "closed", courier: "Leopards", tracking: "LEO-552298431", shippedAt: "11 Nov 2026 · 12:20 pm", returnedAt: "14 Nov 2026 · 1:15 pm", returnReason: "Customer refused delivery", returnNote: "Customer said he had ordered by mistake and refused the parcel at the door.", returnReceivedBy: "Omar (store staff)", returnCondition: "Sealed", returnMoneyType: "not_collected", returnAmount: 3000 }
         ];
         var nextOrderId = 1009;
+        // ---- Order persistence (owner-approved 2026-12-03) ----
+        // Dashboard orders live in this browser's local storage so manual
+        // orders and status changes survive refresh / tab close on this
+        // device. Website orders still arrive only by email (FormSubmit)
+        // until the store gets a real database.
+        var ORDERS_KEY = "hu-seller-orders-v1";
+        function saveSellerOrders() {
+          try { localStorage.setItem(ORDERS_KEY, JSON.stringify({ orders: sellerOrders, nextOrderId: nextOrderId })); } catch (e) {}
+        }
+        (function loadSellerOrders() {
+          try {
+            var raw = localStorage.getItem(ORDERS_KEY);
+            if (!raw) { saveSellerOrders(); return; }
+            var data = JSON.parse(raw);
+            if (data && Object.prototype.toString.call(data.orders) === "[object Array]") {
+              sellerOrders = data.orders;
+              if (typeof data.nextOrderId === "number" && data.nextOrderId > nextOrderId) nextOrderId = data.nextOrderId;
+            } else { saveSellerOrders(); }
+          } catch (e) {}
+        })();
         var dashFilter = "all";
         var dashSearch = "";
         var dashProducts = [
@@ -3441,6 +3461,7 @@
         }
 
         function renderDashboard() {
+          saveSellerOrders();
           renderKPIs();
           renderChart();
           renderReports();
