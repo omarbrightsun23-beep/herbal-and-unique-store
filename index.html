@@ -3155,6 +3155,40 @@
           renderDashboard();
           return order.id;
         }
+        // Manual-order email copy (owner-approved 2026-12-03): every order
+        // entered by hand in the dashboard also emails a copy to the owner,
+        // so a manual order leaves the same permanent record as a website
+        // order. Fire-and-forget: it never blocks saving the order.
+        function sendManualOrderEmail(order, orderId) {
+          try {
+            var itemsText = (order.items || []).map(function (it) { return it.qty + " x " + it.name + " (" + fmt(it.price) + ")"; }).join(", ");
+            var total = (order.items || []).reduce(function (s, it) { return s + it.qty * it.price; }, 0);
+            var payload = {
+              _subject: "Manual Order #" + orderId + " \u2014 Herbal & Unique \u2014 " + itemsText + " \u2014 " + fmt(total) + " \u2014 entered in dashboard",
+              _template: "table",
+              _captcha: "false",
+              "Order ID": "#" + orderId,
+              "Entry": "Manual \u2014 seller dashboard",
+              "Customer Name": order.customer || "",
+              "Phone": order.phone || "",
+              "Address": order.address || "",
+              "Landmark": order.landmark || "",
+              "City": order.city || "",
+              "Items": itemsText,
+              "Total (COD)": fmt(total),
+              "Payment": "Cash on Delivery \u2014 Free delivery",
+              "Source": order.source || "Manual",
+              "Note": order.note || "",
+              "Store": "Herbal & Unique",
+              "Order inbox": ORDER_EMAIL
+            };
+            var settled = false;
+            var failTimer = setTimeout(function () { if (!settled) { settled = true; dashToast("Manual order #" + orderId + " saved \u2014 email copy could not be confirmed"); } }, 12000);
+            fetch(ORDER_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(payload) })
+              .then(function (res) { if (settled) return; settled = true; clearTimeout(failTimer); dashToast(res && res.ok ? "Manual order #" + orderId + " \u2014 copy sent to your email" : "Manual order #" + orderId + " saved \u2014 email copy failed"); })
+              .catch(function () { if (settled) return; settled = true; clearTimeout(failTimer); dashToast("Manual order #" + orderId + " saved \u2014 email copy failed"); });
+          } catch (e) {}
+        }
 
         var dashToastTimer = null;
         function dashToast(msg) {
@@ -4306,6 +4340,8 @@
           var source = document.getElementById("mf-source").value;
           var note = document.getElementById("mf-note").value.trim();
           var id = addSellerOrder({ source: source, customer: name, phone: phone, address: address, landmark: document.getElementById("mf-landmark").value.trim(), city: city, items: items, note: ("Manual order — received via " + (sourceLabels[source] || source)) + (note ? " · " + note : "") });
+          var savedManual = findOrder(id);
+          if (savedManual) sendManualOrderEmail(savedManual, id);
           closeModal("manualModal");
           switchDashTab("orders");
           dashFilter = "all"; renderOrders();
