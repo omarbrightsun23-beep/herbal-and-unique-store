@@ -1047,6 +1047,8 @@
       window.__huBuiltinOwnerPwHash = "13cc7b40ac7379593c9a3d24756fe8698495ae9740d661b47f37039cdbdd5bdd";
       window.__huGetActivePasswordHash = function () {
         try {
+          var sbHash = window.__sbOwnerPwHash;
+          if (sbHash && /^[0-9a-f]{64}$/.test(sbHash)) return sbHash;
           var v = window.localStorage.getItem("hu-owner-password-hash");
           if (v && /^[0-9a-f]{64}$/.test(v)) return v;
           var legacy = window.localStorage.getItem("hu-owner-password");
@@ -2312,6 +2314,7 @@
         window.sha256Hex = sha256Hex;
         function getActivePasswordHash() {
           try {
+            if (sbOwnerPwHash && /^[0-9a-f]{64}$/.test(sbOwnerPwHash)) return sbOwnerPwHash;
             var v = window.localStorage.getItem(OWNER_PW_KEY);
             if (v && /^[0-9a-f]{64}$/.test(v)) return v;
             // One-time migration: an older build stored a changed password
@@ -2343,6 +2346,7 @@
             window.localStorage.setItem(OWNER_PW_KEY, h);
             window.localStorage.removeItem(LEGACY_PW_KEY);
           } catch (e) {}
+          sbSaveOwnerPwHash(h);
         }
         function syncAuthAttr() {
           document.documentElement.setAttribute("data-auth", ownerAuthed ? "unlocked" : "locked");
@@ -2588,6 +2592,157 @@
         }
 
         var fmt = function (n) { return "Rs " + n.toLocaleString("en-PK"); };
+
+        // ================= Supabase data layer (staging, 2026-12-04) =================
+        // Optional cloud database for orders, product availability and
+        // the owner password hash — so the dashboard shows the same data
+        // on every phone/browser instead of only the device an order was
+        // typed on. Fill in BOTH values below (from the owner's Supabase
+        // project: Settings → API → Project URL + anon public key) to
+        // switch it on. While either value is empty the site behaves
+        // EXACTLY as before: localStorage only, and no request to
+        // Supabase is ever made (every call below is gated).
+        var SUPABASE_URL = "https://zdhwmnhglkxjcmumghzq.supabase.co";
+        var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpkaHdtbmhnbGt4amNtdW1naHpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTQzNTMsImV4cCI6MjExMTkzMDM1M30.rCNQ0srBQrkNHonuUXFaHpSvEHRGSITPWIM0Gz9Is6Y";
+        var sbOwnerPwHash = null; // password hash loaded from hu_settings (null = none loaded)
+
+        function sbConfigured() {
+          return !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+        }
+        function sbFetch(path, opts) {
+          opts = opts || {};
+          var headers = {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+            "Content-Type": "application/json"
+          };
+          if (opts.headers) { for (var k in opts.headers) headers[k] = opts.headers[k]; }
+          return fetch(String(SUPABASE_URL).replace(/\/+$/, "") + "/rest/v1/" + path, {
+            method: opts.method || "GET",
+            headers: headers,
+            body: opts.body != null ? JSON.stringify(opts.body) : undefined
+          }).then(function (res) {
+            if (!res.ok) throw new Error("Supabase request failed: " + res.status);
+            return res.status === 204 ? null : res.json().catch(function () { return null; });
+          });
+        }
+        function sbUpsert(table, rows) {
+          if (!sbConfigured()) return;
+          try {
+            sbFetch(table, { method: "POST", headers: { "Prefer": "resolution=merge-duplicates,return=minimal" }, body: rows }).catch(function () {});
+          } catch (e) {}
+        }
+        // ---- Orders ----
+        // The dashboard order object keeps its items as an array; the
+        // hu_orders.items column is text, so the array travels as JSON
+        // and is parsed back on load. Fulfilment extras that have no
+        // column (courier, tracking, shipped/delivered stamps, return
+        // details, cost overrides) stay in the localStorage cache only.
+        function sbOrderRow(o) {
+          return {
+            id: o.id,
+            customer_name: o.customer || "",
+            phone: o.phone || "",
+            address: o.address || "",
+            landmark: o.landmark || "",
+            city: o.city || "",
+            items: JSON.stringify(o.items || []),
+            total: orderTotal(o),
+            status: o.status || "pending",
+            source: o.source || "Store",
+            note: o.note || ""
+          };
+        }
+        function sbRowToOrder(r) {
+          var items = [];
+          try { var parsed = JSON.parse(r.items || "[]"); if (Object.prototype.toString.call(parsed) === "[object Array]") items = parsed; } catch (e) {}
+          var d = r.created_at ? new Date(r.created_at) : new Date();
+          if (isNaN(d)) d = new Date();
+          var dayStart = function (x) { var c = new Date(x); c.setHours(0, 0, 0, 0); return c; };
+          var ago = Math.max(0, Math.round((dayStart(new Date()) - dayStart(d)) / 86400000));
+          return {
+            id: r.id,
+            ago: ago,
+            time: d.toLocaleTimeString("en-PK", { hour: "numeric", minute: "2-digit" }).toLowerCase(),
+            source: r.source || "Store",
+            customer: r.customer_name || "Customer",
+            phone: r.phone || "",
+            address: r.address || "",
+            landmark: r.landmark || "",
+            city: r.city || "",
+            items: items,
+            note: r.note || "",
+            status: r.status || "pending"
+          };
+        }
+        function sbUpsertOrder(o) {
+          if (!o) return;
+          sbUpsert("hu_orders", [sbOrderRow(o)]);
+        }
+        // ---- Products (Enable / Disable state) ----
+        function sbUpsertProduct(pr) {
+          if (!pr) return;
+          sbUpsert("hu_products", [{ id: pr.id, status: pr.status || "active" }]);
+        }
+        // ---- Owner password hash ----
+        function sbSaveOwnerPwHash(h) {
+          if (!h) return;
+          sbOwnerPwHash = h;
+          // Mirror onto window: the early login-gate script has its own
+          // hash getter and reads the DB hash from here.
+          try { window.__sbOwnerPwHash = h; } catch (e) {}
+          sbUpsert("hu_settings", [{ key: "owner_password_hash", value: h }]);
+        }
+        // ---- First load (only when configured) ----
+        function sbInit() {
+          if (!sbConfigured()) return;
+          // Orders: the database becomes the source of truth. The
+          // localStorage copy remains as this device's cache/fallback —
+          // any failure below leaves today's behaviour untouched.
+          sbFetch("hu_orders?select=*&order=id.desc").then(function (rows) {
+            if (Object.prototype.toString.call(rows) !== "[object Array]") return;
+            var dbIds = {};
+            var loaded = rows.map(function (r) { dbIds[r.id] = 1; return sbRowToOrder(r); });
+            // One-time backfill: real orders that exist only in this
+            // browser (ids >= 1009 — the seeded samples are 1000–1008)
+            // are pushed up and kept, so nothing the owner already has
+            // disappears on the first synced load.
+            var localOnly = [];
+            sellerOrders.forEach(function (o) {
+              if (o.id >= 1009 && !dbIds[o.id]) { localOnly.push(o); sbUpsertOrder(o); }
+            });
+            sellerOrders = loaded.concat(localOnly).sort(function (a, b) { return b.id - a.id; });
+            sellerOrders.forEach(function (o) { if (o.id >= nextOrderId) nextOrderId = o.id + 1; });
+            saveSellerOrders();
+            renderDashboard();
+          }).catch(function () {});
+          // Products: apply the stored Enable/Disable state over the
+          // built-in defaults, then repaint shop + dashboard lists.
+          sbFetch("hu_products?select=id,status").then(function (rows) {
+            if (Object.prototype.toString.call(rows) !== "[object Array]") return;
+            var changed = false;
+            rows.forEach(function (r) {
+              var pr = findProduct(r.id);
+              if (pr && (pr.status || "active") !== r.status) { pr.status = r.status; changed = true; }
+            });
+            if (changed) {
+              dashProducts.forEach(function (pr) { syncProductSection(pr); });
+              renderShopGrid();
+              renderProducts();
+              syncProductNav();
+              refreshProductVisibility();
+            }
+          }).catch(function () {});
+          // Owner password: a hash stored in the database wins over
+          // this browser's copy, so a password changed on one device
+          // signs in on every device.
+          sbFetch("hu_settings?select=value&key=eq.owner_password_hash").then(function (rows) {
+            if (rows && rows.length && /^[0-9a-f]{64}$/.test(rows[0].value || "")) {
+              sbOwnerPwHash = rows[0].value;
+              try { window.__sbOwnerPwHash = sbOwnerPwHash; } catch (e) {}
+            }
+          }).catch(function () {});
+        }
 
         // ---- Order emails ----
         // Every store order (product page + cart checkout) is emailed to
@@ -3153,6 +3308,7 @@
           };
           sellerOrders.unshift(order);
           renderDashboard();
+          sbUpsertOrder(order);
           return order.id;
         }
         // Manual-order email copy (owner-approved 2026-12-03): every order
@@ -3205,6 +3361,7 @@
           if (extra) { Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); }
           o.status = status;
           renderDashboard();
+          sbUpsertOrder(o);
           if (document.getElementById("odOverlay").classList.contains("show")) openOrderDetail(id);
           dashToast("Order #" + id + " — " + statusLabels[status]);
         }
@@ -3464,6 +3621,7 @@
             return;
           }
           pr.status = nextStatus;
+          sbUpsertProduct(pr);
           // If a disabled product is in the cart, remove it so a hidden
           // product can never be checked out.
           if (!enabled && cart[pr.name]) { delete cart[pr.name]; renderCart(); }
@@ -4232,6 +4390,7 @@
             dashProducts.push(pr);
             dashToast("Product added — " + pr.name + " (" + fmt(pr.price) + ")");
           }
+          sbUpsertProduct(pr);
           closeModal("productModal");
           syncProductSection(pr);
           renderShopGrid();
@@ -4450,6 +4609,7 @@
         window.__dashEnter = onEnterDashboard;
         renderDashboard();
         refreshSetCostUi();
+        sbInit();
 
         document.getElementById("cartBtn").addEventListener("click", function () {
           function showCart() {
