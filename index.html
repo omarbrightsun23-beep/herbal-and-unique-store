@@ -445,6 +445,17 @@
       .cart-panel.show { display: block; }
       .cart-panel h3 { color: #fff; font-size: 1.2rem; margin-bottom: 0.6rem; }
       .cart-panel ul { margin: 0 0 0.8rem; padding-left: 1.1rem; }
+      .cart-panel li { margin-bottom: 0.55rem; }
+      .cart-panel .qty { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.35); vertical-align: middle; margin-left: 0.55rem; }
+      .cart-panel .qty button { width: 38px; min-height: 2.2rem; color: #f3eeda; }
+      .cart-panel .qty button:disabled { opacity: 0.4; cursor: not-allowed; }
+      .cart-panel .qty output { color: #f3eeda; min-width: 1.6rem; }
+      .cart-remove-btn {
+        margin-left: 0.55rem; background: transparent; border: 1px solid #ff8a7a; color: #ffb3a7;
+        border-radius: 8px; padding: 0.4rem 0.75rem; font-weight: 700; font-size: 0.85rem;
+        cursor: pointer; vertical-align: middle; min-height: 2.2rem;
+      }
+      .cart-remove-btn:hover { background: #b42318; color: #fff; }
       .cart-panel .cart-total { font-weight: 800; font-size: 1.05rem; }
       .cart-panel .cart-total span { color: var(--gold-soft); }
       .cart-panel p { margin: 0.4rem 0 0; font-size: 0.9rem; color: #cfdccf; }
@@ -2847,7 +2858,12 @@
             var item = cart[name];
             totalItems += item.qty;
             totalPrice += item.qty * item.price;
-            html += "<li>" + name + " × " + item.qty + " — " + fmt(item.qty * item.price) + "</li>";
+            html += "<li><span class=\"cart-item-text\">" + name + " — " + fmt(item.qty * item.price) + "</span>" +
+              "<span class=\"qty\" aria-label=\"Quantity for " + name + "\">" +
+              "<button type=\"button\" data-cart-dec=\"" + name + "\" aria-label=\"Decrease quantity\"" + (item.qty <= 1 ? " disabled" : "") + ">−</button>" +
+              "<output>" + item.qty + "</output>" +
+              "<button type=\"button\" data-cart-inc=\"" + name + "\" aria-label=\"Increase quantity\"" + (item.qty >= 10 ? " disabled" : "") + ">+</button></span>" +
+              "<button class=\"cart-remove-btn\" type=\"button\" data-cart-remove=\"" + name + "\" aria-label=\"Remove " + name + " from cart\">Remove</button></li>";
           });
           if (names.length === 0) {
             html = "<li>Your cart is empty.</li>";
@@ -2887,6 +2903,25 @@
         }
         clearCartBtns.forEach(function (b) { b.addEventListener("click", clearCart); });
 
+        // In-cart quantity steppers + per-item remove. One delegated listener:
+        // renderCart() rebuilds the item list on every change, so per-button
+        // listeners would be discarded. Bounds match the product pages'
+        // selector: min 1 (Remove deletes the line), max 10 per product.
+        cartItems.addEventListener("click", function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+          if (!btn) return;
+          var inc = btn.getAttribute("data-cart-inc");
+          var dec = btn.getAttribute("data-cart-dec");
+          var rem = btn.getAttribute("data-cart-remove");
+          var key = inc || dec || rem;
+          if (!key || !cart[key]) return;
+          if (inc) cart[key].qty = Math.min(10, cart[key].qty + 1);
+          else if (dec) cart[key].qty = Math.max(1, cart[key].qty - 1);
+          else delete cart[key];
+          hideClearedNotes();
+          renderCart();
+        });
+
         function wireProductSection(section) {
           if (section.getAttribute("data-wired") === "1") return;
           section.setAttribute("data-wired", "1");
@@ -2925,10 +2960,12 @@
 
           var addBtn = section.querySelector("[data-add]");
           addBtn.addEventListener("click", function () {
-            // Set semantics: the cart takes the selector quantity as-is, so
-            // re-tapping Add can never stack units the customer did not pick
-            // (before this, 2 in cart + selector 1 silently became 3).
-            cart[name] = { qty: qty, price: price };
+            // Add semantics: the selector quantity is ADDED to whatever the
+            // cart already holds for this product, so a customer who picked 2,
+            // then picks 1 more, gets 3. The merged quantity is capped at 10 —
+            // the same per-product max the quantity selector itself enforces.
+            if (cart[name]) { cart[name].qty = Math.min(10, cart[name].qty + qty); cart[name].price = price; }
+            else { cart[name] = { qty: qty, price: price }; }
             renderCart();
             resetSubmitBtn();
             hideClearedNotes();
