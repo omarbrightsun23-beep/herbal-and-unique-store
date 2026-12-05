@@ -1210,7 +1210,7 @@
               <div class="price-line"><span class="price">Rs 3,000</span><span class="free-del">+ FREE delivery</span></div>
               <div class="card-actions">
                 <a class="view-btn" href="#prolan">View product</a>
-                <a class="order-btn" href="#prolan">Order now</a>
+                <a class="order-btn" href="#prolan">Order now — ابھی آرڈر کریں</a>
               </div>
               <button class="shop-add-btn" type="button" data-shop-add="PROLAN" data-shop-price="3000">Add to Cart — Rs 3,000</button>
             </div>
@@ -1232,7 +1232,7 @@
               <div class="price-line"><span class="price">Rs 4,000</span><span class="free-del">+ FREE delivery</span></div>
               <div class="card-actions">
                 <a class="view-btn" href="#maxpower">View product</a>
-                <a class="order-btn" href="#maxpower">Order now</a>
+                <a class="order-btn" href="#maxpower">Order now — ابھی آرڈر کریں</a>
               </div>
               <button class="shop-add-btn" type="button" data-shop-add="Max Power" data-shop-price="4000">Add to Cart — Rs 4,000</button>
             </div>
@@ -4104,7 +4104,7 @@
             visible++;
             var tagsHtml = (pr.tags || []).map(function (t) { return '<span class="tag-pill">' + escHtml(t) + "</span>"; }).join("");
             var urduHtml = urduBenefitsHtml(pr);
-            html += '<article class="shop-card"><img src="' + escHtml(pr.img) + '" alt="' + escHtml(pr.alt || pr.name) + '" /><div class="shop-card-body"><h3>' + escHtml(pr.name) + "</h3><p>" + escHtml(pr.desc || "") + "</p>" + urduHtml + '<div>' + tagsHtml + '</div><div class="price-line"><span class="price">' + fmt(pr.price) + '</span><span class="free-del">+ FREE delivery</span></div><div class="card-actions"><a class="view-btn" href="#' + pr.id + '">View product</a><a class="order-btn" href="#' + pr.id + '">Order now</a></div><button class="shop-add-btn" type="button" data-shop-add="' + escHtml(pr.name) + '" data-shop-price="' + pr.price + '">Add to Cart — ' + fmt(pr.price) + "</button></div></article>";
+            html += '<article class="shop-card"><img src="' + escHtml(pr.img) + '" alt="' + escHtml(pr.alt || pr.name) + '" /><div class="shop-card-body"><h3>' + escHtml(pr.name) + "</h3><p>" + escHtml(pr.desc || "") + "</p>" + urduHtml + '<div>' + tagsHtml + '</div><div class="price-line"><span class="price">' + fmt(pr.price) + '</span><span class="free-del">+ FREE delivery</span></div><div class="card-actions"><a class="view-btn" href="#' + pr.id + '">View product</a><a class="order-btn" href="#' + pr.id + '">Order now — ابھی آرڈر کریں</a></div><button class="shop-add-btn" type="button" data-shop-add="' + escHtml(pr.name) + '" data-shop-price="' + pr.price + '">Add to Cart — ' + fmt(pr.price) + "</button></div></article>";
           });
           // Reflow: the grid only ever contains enabled products, so a
           // disabled product leaves no empty cell. One product = centred
