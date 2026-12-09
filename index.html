@@ -1970,6 +1970,7 @@
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                 <input id="orderSearch" type="search" placeholder="Search order #, name, phone or city…" aria-label="Search orders" />
               </label>
+              <button class="danger-btn" type="button" id="deleteTestOrdersBtn">Delete test orders</button>
             </div>
             <div class="filter-row" id="statusFilters" role="group" aria-label="Filter orders by status">
               <button class="filter-btn active" type="button" data-filter="all">All</button>
@@ -2798,23 +2799,32 @@
           // Orders: the database becomes the source of truth. The
           // localStorage copy remains as this device's cache/fallback —
           // any failure below leaves today's behaviour untouched.
+          sbFetch("hu_settings?select=value&key=eq.deleted_order_ids").then(function (rows) {
+            if (rows && rows.length) {
+              try {
+                JSON.parse(rows[0].value || "[]").forEach(function (id) { deletedOrderIds[id] = 1; });
+                try { localStorage.setItem(DELETED_ORDERS_KEY, JSON.stringify(Object.keys(deletedOrderIds).map(function (k) { return parseInt(k, 10); }))); } catch (e) {}
+              } catch (e) {}
+            }
+          }).catch(function () {}).then(function () {
           sbFetch("hu_orders?select=*&order=id.desc").then(function (rows) {
             if (Object.prototype.toString.call(rows) !== "[object Array]") return;
             var dbIds = {};
-            var loaded = rows.map(function (r) { dbIds[r.id] = 1; return sbRowToOrder(r); });
+            var loaded = rows.map(function (r) { dbIds[r.id] = 1; return sbRowToOrder(r); }).filter(function (o) { return !deletedOrderIds[o.id]; });
             // One-time backfill: real orders that exist only in this
             // browser (ids >= 1009 — the seeded samples are 1000–1008)
             // are pushed up and kept, so nothing the owner already has
             // disappears on the first synced load.
             var localOnly = [];
             sellerOrders.forEach(function (o) {
-              if (o.id >= 1009 && !dbIds[o.id]) { localOnly.push(o); sbUpsertOrder(o); }
+              if (o.id >= 1009 && !dbIds[o.id] && !deletedOrderIds[o.id]) { localOnly.push(o); sbUpsertOrder(o); }
             });
             sellerOrders = loaded.concat(localOnly).sort(function (a, b) { return b.id - a.id; });
             sellerOrders.forEach(function (o) { if (o.id >= nextOrderId) nextOrderId = o.id + 1; });
             saveSellerOrders();
             renderDashboard();
           }).catch(function () {});
+          });
           // Products: apply the stored Enable/Disable state over the
           // built-in defaults, then repaint shop + dashboard lists.
           sbFetch("hu_products?select=id,status").then(function (rows) {
@@ -3320,6 +3330,22 @@
         // orders and status changes survive refresh / tab close on this
         // device. Website orders still arrive only by email (FormSubmit)
         // until the store gets a real database.
+        // Deleted-order tombstones (owner, 2026-12-09): the Supabase anon
+        // key cannot DELETE rows, so "Delete test orders" records the ids
+        // here and in hu_settings (key "deleted_order_ids"); sbInit
+        // filters them out of every load, on every device, so a deleted
+        // test order never comes back.
+        var DELETED_ORDERS_KEY = "hu-deleted-orders-v1";
+        var deletedOrderIds = {};
+        try {
+          var draw = localStorage.getItem(DELETED_ORDERS_KEY);
+          if (draw) { JSON.parse(draw).forEach(function (id) { deletedOrderIds[id] = 1; }); }
+        } catch (e) {}
+        function saveDeletedOrderIds() {
+          var ids = Object.keys(deletedOrderIds).map(function (k) { return parseInt(k, 10); });
+          try { localStorage.setItem(DELETED_ORDERS_KEY, JSON.stringify(ids)); } catch (e) {}
+          if (sbConfigured()) sbUpsert("hu_settings", [{ key: "deleted_order_ids", value: JSON.stringify(ids) }]);
+        }
         var ORDERS_KEY = "hu-seller-orders-v1";
         function saveSellerOrders() {
           try { localStorage.setItem(ORDERS_KEY, JSON.stringify({ orders: sellerOrders, nextOrderId: nextOrderId })); } catch (e) {}
@@ -4751,6 +4777,22 @@
           openModal("manualModal");
         }
         document.getElementById("addManualOrderBtn").addEventListener("click", openManualModal);
+        document.getElementById("deleteTestOrdersBtn").addEventListener("click", function () {
+          var tests = sellerOrders.filter(function (o) {
+            var hay = ((o.customer || "") + " " + (o.note || "")).toLowerCase();
+            return hay.indexOf("test") !== -1;
+          });
+          if (!tests.length) { alert("No test orders found."); return; }
+          var ids = tests.map(function (o) { return "#" + o.id; }).join(", ");
+          if (!confirm("Delete " + tests.length + " test order(s) — " + ids + "?\n\nThey will be removed from the dashboard permanently and will not come back on any device. Real orders are never touched.")) return;
+          var gone = {};
+          tests.forEach(function (o) { gone[o.id] = 1; deletedOrderIds[o.id] = 1; });
+          sellerOrders = sellerOrders.filter(function (o) { return !gone[o.id]; });
+          saveDeletedOrderIds();
+          saveSellerOrders();
+          renderDashboard();
+          alert("Deleted " + tests.length + " test order(s): " + ids + ".");
+        });
         document.getElementById("manualForm").addEventListener("submit", function (e) {
           e.preventDefault();
           var name = document.getElementById("mf-name").value.trim();
