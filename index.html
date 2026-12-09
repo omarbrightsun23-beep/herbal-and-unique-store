@@ -175,6 +175,15 @@
         background: var(--gold); color: #221a05; text-decoration: none; font-weight: 800;
         border-radius: 10px; padding: 0.75rem 1rem; min-height: 3rem; text-align: center;
       }
+      .hero-cta { margin: 1.5rem 0 0.2rem; text-align: center; }
+      .hero-order-btn {
+        font-size: 1.12rem; padding: 0.95rem 2.4rem; min-height: 3.4rem;
+        border-radius: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      }
+      .hero-cta-note {
+        display: block; margin-top: 0.55rem; font-size: 0.88rem;
+        font-weight: 600; color: var(--muted);
+      }
       @media (max-width: 420px) { .card-actions { grid-template-columns: 1fr; } }
 
       /* Separate product pages (hash routing) */
@@ -1186,6 +1195,10 @@
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg> Cash on delivery</span>
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg> Discreet packaging</span>
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Delivery in 2–5 working days</span>
+        </div>
+        <div class="hero-cta">
+          <a class="order-btn hero-order-btn" href="#prolan">Order now — ابھی آرڈر کریں</a>
+          <span class="hero-cta-note">PROLAN · Rs 3,000 · Cash on Delivery · FREE delivery</span>
         </div>
       </section>
 
@@ -2957,10 +2970,16 @@
             // temporarily replaced with "Added" feedback, which detaches the old span.
             var liveAddTotal = section.querySelector("[data-add-total]");
             if (liveAddTotal) liveAddTotal.textContent = total;
-            if (completeTotal) {
-              completeTotal.setAttribute("data-selector-total", total);
+            // Re-query every time (same reason as data-add-total above):
+            // resetSubmitBtn restores the submit button's innerHTML,
+            // which detaches the span captured at wiring time — writes
+            // to it never reached the visible button, so after any Add
+            // to Cart the button froze on its first total.
+            var liveCompleteTotal = section.querySelector("[data-complete-total]");
+            if (liveCompleteTotal) {
+              liveCompleteTotal.setAttribute("data-selector-total", total);
               var ct = cartTotals();
-              completeTotal.textContent = ct.count > 0 ? fmt(ct.price) : total;
+              liveCompleteTotal.textContent = ct.count > 0 ? fmt(ct.price) : total;
             }
             if (formPrice) formPrice.textContent = (price * qty).toLocaleString("en-PK");
           }
