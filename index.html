@@ -2753,6 +2753,20 @@
               try { window.__sbOwnerPwHash = sbOwnerPwHash; } catch (e) {}
             }
           }).catch(function () {});
+          // Cost settings: the database copy wins over this browser's
+          // cache, so SET Costs figures saved on one device apply on
+          // every device.
+          sbFetch("hu_settings?select=value&key=eq.cost_settings").then(function (rows) {
+            if (rows && rows.length && rows[0].value) {
+              var d = null;
+              try { d = JSON.parse(rows[0].value); } catch (e) {}
+              if (d && applyCostSettingsData(d)) {
+                try { localStorage.setItem(COSTS_KEY, JSON.stringify(costSettingsData())); } catch (e) {}
+                renderDashboard();
+                refreshSetCostUi();
+              }
+            }
+          }).catch(function () {});
         }
 
         // ---- Order emails ----
@@ -3178,6 +3192,46 @@
         // on an order are the ACTUAL sold prices; item components stored
         // on an order are per-order overrides for that order only.
         var profitSettings = { ret: 300 };
+        // ---- Permanent cost settings (2026-12-09) ----
+        // SET Costs figures used to live only in this open page — a
+        // reload reset them to the built-in defaults above. They are now
+        // saved (this browser + the hu_settings table) and stay in
+        // effect across the whole store until the owner edits and
+        // saves new figures.
+        var COSTS_KEY = "hu-cost-settings-v1";
+        function costSettingsData() {
+          return {
+            ret: profitSettings.ret,
+            products: dashProducts.map(function (pr) { return { id: pr.id, packet: pr.packetCost || 0, ad: pr.adCost || 0, ship: pr.shipCost || 0 }; })
+          };
+        }
+        function applyCostSettingsData(d) {
+          if (!d) return false;
+          var changed = false;
+          if (typeof d.ret === "number" && d.ret >= 0 && d.ret !== profitSettings.ret) { profitSettings.ret = d.ret; changed = true; }
+          if (Object.prototype.toString.call(d.products) === "[object Array]") {
+            d.products.forEach(function (p) {
+              var pr = findProduct(p.id);
+              if (!pr) return;
+              [["packet", "packetCost"], ["ad", "adCost"], ["ship", "shipCost"]].forEach(function (pair) {
+                var val = Math.max(0, parseInt(p[pair[0]], 10) || 0);
+                if ((pr[pair[1]] || 0) !== val) { pr[pair[1]] = val; changed = true; }
+              });
+            });
+          }
+          return changed;
+        }
+        function saveCostSettings() {
+          var d = costSettingsData();
+          try { localStorage.setItem(COSTS_KEY, JSON.stringify(d)); } catch (e) {}
+          sbUpsert("hu_settings", [{ key: "cost_settings", value: JSON.stringify(d) }]);
+        }
+        (function loadCostSettingsLocal() {
+          try {
+            var raw = localStorage.getItem(COSTS_KEY);
+            if (raw) applyCostSettingsData(JSON.parse(raw));
+          } catch (e) {}
+        })();
         function productByName(name) {
           for (var i = 0; i < dashProducts.length; i++) if (dashProducts[i].name === name) return dashProducts[i];
           return null;
@@ -4428,6 +4482,7 @@
             dashToast("Product added — " + pr.name + " (" + fmt(pr.price) + ")");
           }
           sbUpsertProduct(pr);
+          saveCostSettings();
           closeModal("productModal");
           syncProductSection(pr);
           renderShopGrid();
@@ -4623,9 +4678,10 @@
           var v = readSetInputs();
           profitSettings.ret = v.ret;
           v.products.forEach(function (p) { var pr = dashProducts[p.idx]; pr.packetCost = p.packet; pr.adCost = p.ad; pr.shipCost = p.ship; });
+          saveCostSettings();
           renderDashboard();
           var now = new Date().toLocaleTimeString("en-PK", { hour: "numeric", minute: "2-digit" }).toLowerCase();
-          refreshSetCostUi("✓ Applied at " + now + ": <strong>Return " + fmt(v.ret) + " · " + prodCostsText(v.products) + "</strong> — all orders, KPIs, charts, Reports, Loss of Profit and the next Return steps now use these figures. Orders where you manually saved different figures keep those manual figures — use “Reset to SET defaults” inside that order to make it follow these new SET costs.");
+          refreshSetCostUi("✓ Applied at " + now + ": <strong>Return " + fmt(v.ret) + " · " + prodCostsText(v.products) + "</strong> — all orders, KPIs, charts, Reports, Loss of Profit and the next Return steps now use these figures. They are saved permanently and stay in effect until you edit and SET new figures. Orders where you manually saved different figures keep those manual figures — use “Reset to SET defaults” inside that order to make it follow these new SET costs.");
           dashToast("SET Costs applied — Return " + fmt(v.ret) + " · product cost components updated — all calculations updated");
         }
         if (setRetInp) {
