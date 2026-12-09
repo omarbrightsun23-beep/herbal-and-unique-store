@@ -1232,7 +1232,7 @@
       <div id="shopView">
       <section class="intro">
         <div class="landing-top">
-          <div class="landing-img"><img id="landingImg" alt="PROLAN — prostate health supplement, 30 capsules" /></div>
+          <div class="landing-img"><img id="landingImg" alt="PROLAN — prostate health supplement, 30 capsules" /><button class="order-btn img-order-btn" type="button" id="landingImgBtn" dir="ltr">Order now — ابھی آرڈر کریں</button></div>
           <form class="order-box landing-form" id="landingOrderForm" data-order novalidate dir="rtl" lang="ur">
           <h3>ابھی آرڈر کریں — پیسے پارسل ملنے پر دیں</h3>
           <p class="order-sub">PROLAN — پارسل ملنے پر <span id="landingFormPrice">3,000</span> روپے نقد ادا کریں۔ پہلے سے کوئی پیسے نہیں دینے، ڈیلیوری بالکل مفت ہے۔</p>
@@ -3162,6 +3162,8 @@
           var lConfirm = document.getElementById("landingConfirm");
           var lSubmit = document.getElementById("landingSubmit");
           var lSubmitOriginal = lSubmit ? lSubmit.innerHTML : "";
+          var lib = document.getElementById("landingImgBtn");
+          if (lib) lib.addEventListener("click", function () { lform.scrollIntoView({ behavior: "smooth", block: "start" }); });
           var limg = document.getElementById("landingImg");
           var pmain = document.getElementById("prolanMain");
           if (limg && pmain && pmain.getAttribute("src")) limg.src = pmain.getAttribute("src");
