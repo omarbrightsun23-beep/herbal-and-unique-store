@@ -201,6 +201,11 @@
         .landing-top .landing-form { flex: none; width: 100%; }
       }
       .landing-qty-row { margin: 0.2rem 0 0.8rem; }
+      .landing-submit {
+        width: 100%; border: none; cursor: pointer; font: inherit;
+        font-size: 1.05rem; font-weight: 800;
+      }
+      .landing-submit:disabled { opacity: 0.55; cursor: not-allowed; }
       .landing-prod { font-weight: 700; color: var(--green-950); font-size: 0.95rem; }
       @media (prefers-color-scheme: dark) { .landing-prod { color: var(--ink); } }
       @media (max-width: 420px) { .card-actions { grid-template-columns: 1fr; } }
@@ -1236,7 +1241,7 @@
             <span class="landing-prod">PROLAN · 30 capsules · Rs 3,000</span>
           </div>
           <div class="ship-row"><span>شپنگ</span><strong>مفت ڈیلیوری</strong></div>
-          <button class="complete-btn" type="submit" id="landingSubmit">آرڈر مکمل کریں — <span id="landingTotal">Rs 3,000</span></button>
+          <button class="order-btn landing-submit" type="submit" id="landingSubmit" dir="ltr">Order now — ابھی آرڈر کریں</button>
           <div class="order-confirm" id="landingConfirm" role="status"></div>
           </form>
         </div>
