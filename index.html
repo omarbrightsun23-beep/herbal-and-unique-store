@@ -185,6 +185,21 @@
         font-weight: 600; color: var(--muted);
       }
       .landing-form { max-width: 32rem; margin: 0.2rem auto 1.6rem; text-align: right; }
+      .landing-top {
+        display: flex; gap: 1.5rem; align-items: flex-start;
+        max-width: 64rem; margin: 0.2rem auto 1.6rem;
+      }
+      .landing-img { flex: 0 1 25rem; min-width: 0; background: var(--cream-card); border-radius: var(--radius); }
+      .landing-img img {
+        width: 100%; height: auto; display: block;
+        border-radius: var(--radius); box-shadow: var(--shadow);
+      }
+      .landing-top .landing-form { flex: 1 1 30rem; margin: 0; max-width: none; }
+      @media (max-width: 760px) {
+        .landing-top { flex-direction: column; align-items: center; }
+        .landing-img { flex: none; width: 100%; max-width: 20rem; }
+        .landing-top .landing-form { flex: none; width: 100%; }
+      }
       .landing-qty-row { margin: 0.2rem 0 0.8rem; }
       .landing-prod { font-weight: 700; color: var(--green-950); font-size: 0.95rem; }
       @media (prefers-color-scheme: dark) { .landing-prod { color: var(--ink); } }
@@ -1191,7 +1206,9 @@
     <main class="wrap" id="top">
       <div id="shopView">
       <section class="intro">
-        <form class="order-box landing-form" id="landingOrderForm" data-order novalidate dir="rtl" lang="ur">
+        <div class="landing-top">
+          <div class="landing-img"><img id="landingImg" alt="PROLAN — prostate health supplement, 30 capsules" /></div>
+          <form class="order-box landing-form" id="landingOrderForm" data-order novalidate dir="rtl" lang="ur">
           <h3>ابھی آرڈر کریں — پیسے پارسل ملنے پر دیں</h3>
           <p class="order-sub">PROLAN — پارسل ملنے پر <span id="landingFormPrice">3,000</span> روپے نقد ادا کریں۔ پہلے سے کوئی پیسے نہیں دینے، ڈیلیوری بالکل مفت ہے۔</p>
           <div class="field">
@@ -1221,7 +1238,8 @@
           <div class="ship-row"><span>شپنگ</span><strong>مفت ڈیلیوری</strong></div>
           <button class="complete-btn" type="submit" id="landingSubmit">آرڈر مکمل کریں — <span id="landingTotal">Rs 3,000</span></button>
           <div class="order-confirm" id="landingConfirm" role="status"></div>
-        </form>
+          </form>
+        </div>
         <h1>Simple herbal support,<br />delivered to your <span class="gold">doorstep</span></h1>
         <p>A focused herbal supplement for men's everyday wellbeing — made with well-known herbal ingredients, shipped free anywhere in Pakistan, and paid for only when your parcel arrives.</p>
         <p class="urdu-line" lang="ur">ہر پروڈکٹ کے فائدے نیچے آسان اردو میں بھی لکھے ہیں — پڑھ کر سکون سے آرڈر کریں۔</p>
@@ -3112,6 +3130,9 @@
           var lConfirm = document.getElementById("landingConfirm");
           var lSubmit = document.getElementById("landingSubmit");
           var lSubmitOriginal = lSubmit ? lSubmit.innerHTML : "";
+          var limg = document.getElementById("landingImg");
+          var pmain = document.getElementById("prolanMain");
+          if (limg && pmain && pmain.getAttribute("src")) limg.src = pmain.getAttribute("src");
           function lPrice() {
             var sec = document.getElementById("prolan");
             var p = sec ? parseInt(sec.getAttribute("data-price"), 10) : NaN;
