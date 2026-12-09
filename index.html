@@ -184,6 +184,10 @@
         display: block; margin-top: 0.55rem; font-size: 0.88rem;
         font-weight: 600; color: var(--muted);
       }
+      .landing-form { max-width: 32rem; margin: 1.5rem auto 0.2rem; text-align: right; }
+      .landing-qty-row { margin: 0.2rem 0 0.8rem; }
+      .landing-prod { font-weight: 700; color: var(--green-950); font-size: 0.95rem; }
+      @media (prefers-color-scheme: dark) { .landing-prod { color: var(--ink); } }
       @media (max-width: 420px) { .card-actions { grid-template-columns: 1fr; } }
 
       /* Separate product pages (hash routing) */
@@ -1196,10 +1200,37 @@
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg> Discreet packaging</span>
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Delivery in 2–5 working days</span>
         </div>
-        <div class="hero-cta">
-          <a class="order-btn hero-order-btn" href="#prolan">Order now — ابھی آرڈر کریں</a>
-          <span class="hero-cta-note">PROLAN · Rs 3,000 · Cash on Delivery · FREE delivery</span>
-        </div>
+        <form class="order-box landing-form" id="landingOrderForm" data-order novalidate dir="rtl" lang="ur">
+          <h3>ابھی آرڈر کریں — پیسے پارسل ملنے پر دیں</h3>
+          <p class="order-sub">PROLAN — پارسل ملنے پر <span id="landingFormPrice">3,000</span> روپے نقد ادا کریں۔ پہلے سے کوئی پیسے نہیں دینے، ڈیلیوری بالکل مفت ہے۔</p>
+          <div class="field">
+            <label for="landing-name">آپ کا نام</label>
+            <input id="landing-name" name="name" type="text" dir="auto" autocomplete="name" required placeholder="آپ کا نام" />
+          </div>
+          <div class="field">
+            <label for="landing-phone">فعال موبائل نمبر</label>
+            <input id="landing-phone" name="phone" type="tel" autocomplete="tel" required placeholder="03XX-XXXXXXX" />
+          </div>
+          <div class="field">
+            <label for="landing-address">مکمل پتہ</label>
+            <input id="landing-address" name="address" type="text" dir="auto" autocomplete="street-address" required placeholder="مکان نمبر، گلی، علاقہ" />
+          </div>
+          <div class="field">
+            <label for="landing-city">شہر</label>
+            <input id="landing-city" name="city" type="text" dir="auto" autocomplete="address-level2" required placeholder="مثلاً لاہور" />
+          </div>
+          <div class="qty-row landing-qty-row">
+            <div class="qty" aria-label="Quantity">
+              <button type="button" id="landingQtyMinus" aria-label="Decrease quantity">−</button>
+              <output id="landingQtyOut">1</output>
+              <button type="button" id="landingQtyPlus" aria-label="Increase quantity">+</button>
+            </div>
+            <span class="landing-prod">PROLAN · 30 capsules · Rs 3,000</span>
+          </div>
+          <div class="ship-row"><span>شپنگ</span><strong>مفت ڈیلیوری</strong></div>
+          <button class="complete-btn" type="submit" id="landingSubmit">آرڈر مکمل کریں — <span id="landingTotal">Rs 3,000</span></button>
+          <div class="order-confirm" id="landingConfirm" role="status"></div>
+        </form>
       </section>
 
       <section class="shop" id="shop">
@@ -3065,6 +3096,78 @@
           sync();
         }
         document.querySelectorAll(".product").forEach(wireProductSection);
+
+        // Landing-screen simple order form (owner, 2026-12-09): a visitor
+        // can order PROLAN straight from the first screen, above the shop.
+        // Same pipeline as the product form — addSellerOrder saves it and
+        // sendOrderEmail emails it (and fires the pixel Lead event) — with
+        // fewer fields: name, phone, address, city, quantity.
+        (function () {
+          var lform = document.getElementById("landingOrderForm");
+          if (!lform) return;
+          var lqty = 1;
+          var lOut = document.getElementById("landingQtyOut");
+          var lTotal = document.getElementById("landingTotal");
+          var lPriceEl = document.getElementById("landingFormPrice");
+          var lConfirm = document.getElementById("landingConfirm");
+          var lSubmit = document.getElementById("landingSubmit");
+          var lSubmitOriginal = lSubmit ? lSubmit.innerHTML : "";
+          function lPrice() {
+            var sec = document.getElementById("prolan");
+            var p = sec ? parseInt(sec.getAttribute("data-price"), 10) : NaN;
+            return isNaN(p) || p <= 0 ? 3000 : p;
+          }
+          function lSync() {
+            var p = lPrice();
+            if (lOut) lOut.textContent = lqty;
+            // Re-query the total span: restoring the button's innerHTML
+            // (order resetter below) detaches the captured node.
+            var lt = document.getElementById("landingTotal");
+            if (lt) lt.textContent = fmt(p * lqty);
+            if (lPriceEl) lPriceEl.textContent = (p * lqty).toLocaleString("en-PK");
+          }
+          var minus = document.getElementById("landingQtyMinus");
+          var plus = document.getElementById("landingQtyPlus");
+          if (minus) minus.addEventListener("click", function () { lqty = Math.max(1, lqty - 1); lSync(); });
+          if (plus) plus.addEventListener("click", function () { lqty = Math.min(10, lqty + 1); lSync(); });
+          orderResetters.push(function () {
+            if (!lSubmit) return;
+            lSubmit.disabled = false;
+            lSubmit.removeAttribute("data-order-placed");
+            lSubmit.innerHTML = lSubmitOriginal;
+            lSync();
+          });
+          lform.addEventListener("submit", function (e) {
+            e.preventDefault();
+            if (lSubmit && lSubmit.getAttribute("data-order-placed") === "1") return;
+            var fields = lform.querySelectorAll("[required]");
+            var firstMissing = null;
+            fields.forEach(function (f) { if (!f.value.trim() && !firstMissing) firstMissing = f; });
+            if (firstMissing) { firstMissing.focus(); firstMissing.reportValidity && firstMissing.reportValidity(); return; }
+            var esc = function (s) { return s.replace(/</g, "&lt;"); };
+            var buyer = lform.querySelector('[name="name"]').value.trim();
+            var city = lform.querySelector('[name="city"]').value.trim();
+            var p = lPrice();
+            lConfirm.innerHTML = "<strong>آرڈر کی تصدیق ہو گئی — شکریہ، " + esc(buyer) + "!</strong>" +
+              lqty + " × PROLAN · کل رقم " + fmt(p * lqty) + " (کیش آن ڈیلیوری، مفت ڈیلیوری) · " +
+              esc(city) + " میں 2–5 کاروباری دنوں میں TCS / Leopards کے ذریعے ڈیلیوری ہوگی۔";
+            lConfirm.classList.add("show");
+            var orderData = { source: "Store", customer: buyer, phone: lform.querySelector('[name="phone"]').value.trim(), address: lform.querySelector('[name="address"]').value.trim(), landmark: "", city: city, items: [{ name: "PROLAN", qty: lqty, price: p }] };
+            var newOrderId = addSellerOrder(orderData);
+            lConfirm.innerHTML += "<br>Order #" + newOrderId + " received.";
+            sendOrderEmail(orderData, newOrderId, lConfirm);
+            lform.reset();
+            lqty = 1;
+            if (lSubmit) {
+              lSubmit.disabled = true;
+              lSubmit.setAttribute("data-order-placed", "1");
+              lSubmit.innerHTML = "✓ Order placed — آرڈر ہو گیا ہے";
+            }
+            lSync();
+            lConfirm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+          lSync();
+        })();
 
         // Cart checkout form — orders everything currently in the cart
         var cartCheckoutForm = document.getElementById("cartCheckoutForm");
