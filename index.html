@@ -2978,12 +2978,14 @@
           // total, is disabled while the cart is empty, and the empty-cart note
           // is shown in its place.
           if (cartCompleteTotal) cartCompleteTotal.textContent = fmt(totalPrice);
-          // Every product-section order button tells the same truth: while
-          // the cart holds anything, its total is the CART total; with an
-          // empty cart it falls back to that section's selector total,
-          // which sync() keeps in the span's data-selector-total attribute.
+          // Product-section order buttons show their own section's
+          // selector total (kept by sync() in data-selector-total): the
+          // product form orders its selector quantity, not the cart, so
+          // the cart total must never overwrite them. (The cart checkout
+          // button above is the one that shows the cart total.)
           document.querySelectorAll("[data-complete-total]").forEach(function (s) {
-            s.textContent = totalItems > 0 ? fmt(totalPrice) : (s.getAttribute("data-selector-total") || s.textContent);
+            var st = s.getAttribute("data-selector-total");
+            if (st) s.textContent = st;
           });
           if (cartCompleteBtn) cartCompleteBtn.disabled = totalItems === 0;
           if (cartEmptyNote) cartEmptyNote.classList.toggle("show", totalItems === 0);
@@ -3053,8 +3055,11 @@
             var liveCompleteTotal = section.querySelector("[data-complete-total]");
             if (liveCompleteTotal) {
               liveCompleteTotal.setAttribute("data-selector-total", total);
-              var ct = cartTotals();
-              liveCompleteTotal.textContent = ct.count > 0 ? fmt(ct.price) : total;
+              // Always the SELECTOR total: this form orders qty × price
+              // of its own selector (see the submit handler), never the
+              // cart — showing the cart total here understated the
+              // amount due whenever the cart held a different quantity.
+              liveCompleteTotal.textContent = total;
             }
             if (formPrice) formPrice.textContent = (price * qty).toLocaleString("en-PK");
           }
