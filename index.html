@@ -1257,7 +1257,7 @@
           <form class="order-box landing-form" id="landingOrderForm" data-order novalidate dir="rtl" lang="ur">
           <h3>ابھی آرڈر کریں — پیسے پارسل ملنے پر دیں</h3>
           <p class="order-sub">PROLAN — پارسل ملنے پر <span id="landingFormPrice">3,000</span> روپے نقد ادا کریں۔ پہلے سے کوئی پیسے نہیں دینے، ڈیلیوری بالکل مفت ہے۔</p>
-          <p class="offer-line" dir="ltr">1 bottle Rs 3,000 · 2 bottles Rs 5,400 (save Rs 600)</p>
+          <p class="offer-line" dir="ltr">1 bottle Rs 3,000 · 2 bottles Rs 5,600 (save Rs 400)</p>
           <div class="field">
             <label for="landing-name">آپ کا نام</label>
             <input id="landing-name" name="name" type="text" dir="auto" autocomplete="name" required placeholder="آپ کا نام" />
@@ -1321,7 +1321,7 @@
                 </ul>
               </div>
               <div class="price-line"><span class="price">Rs 3,000</span><span class="free-del">+ FREE delivery</span></div>
-              <p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,400 (save Rs 600)</p>
+              <p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,600 (save Rs 400)</p>
               <div class="card-actions">
                 <a class="view-btn" href="#prolan">View product</a>
                 <a class="order-btn" href="#prolan">Order now — ابھی آرڈر کریں</a>
@@ -1457,7 +1457,7 @@
               <span class="price-big">Rs 3,000</span>
               <span class="price-note">+ FREE delivery</span>
             </div>
-            <p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,400 (save Rs 600)</p>
+            <p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,600 (save Rs 400)</p>
             <p class="cod-note">Cash on Delivery available · Discreet packaging</p>
 
             <div class="qty-row">
@@ -2723,9 +2723,9 @@
         var fmt = function (n) { return "Rs " + n.toLocaleString("en-PK"); };
 
         // 2-bottle offer (owner, 2026-12-12): PROLAN 1 bottle Rs 3,000,
-        // 2 bottles Rs 5,400 (save Rs 600). Every pair is discounted and
+        // 2 bottles Rs 5,600 (save Rs 400). Every pair is discounted and
         // an odd bottle stays full price, so qty 1..5 totals are
-        // 3000 / 5400 / 8400 / 10800 / 13800. The offer applies only to
+        // 3000 / 5600 / 8600 / 11200 / 14200. The offer applies only to
         // PROLAN at its standard Rs 3,000 price: another product, or a
         // manually agreed per-piece price typed in the dashboard, is
         // never discounted a second time. EVERY total on the page —
@@ -2735,7 +2735,7 @@
         function totalForQty(name, price, qty) {
           qty = Math.max(0, parseInt(qty, 10) || 0);
           if (name === "PROLAN" && price === 3000) {
-            return Math.floor(qty / 2) * 5400 + (qty % 2) * 3000;
+            return Math.floor(qty / 2) * 5600 + (qty % 2) * 3000;
           }
           return price * qty;
         }
@@ -4414,7 +4414,7 @@
             visible++;
             var tagsHtml = (pr.tags || []).map(function (t) { return '<span class="tag-pill">' + escHtml(t) + "</span>"; }).join("");
             var urduHtml = urduBenefitsHtml(pr);
-            html += '<article class="shop-card"><img src="' + escHtml(pr.img) + '" alt="' + escHtml(pr.alt || pr.name) + '" /><div class="shop-card-body"><h3>' + escHtml(pr.name) + "</h3><p>" + escHtml(pr.desc || "") + "</p>" + urduHtml + '<div>' + tagsHtml + '</div><div class="price-line"><span class="price">' + fmt(pr.price) + '</span><span class="free-del">+ FREE delivery</span></div>' + (pr.name === "PROLAN" ? '<p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,400 (save Rs 600)</p>' : '') + '<div class="card-actions"><a class="view-btn" href="#' + pr.id + '">View product</a><a class="order-btn" href="#' + pr.id + '">Order now — ابھی آرڈر کریں</a></div><button class="shop-add-btn" type="button" data-shop-add="' + escHtml(pr.name) + '" data-shop-price="' + pr.price + '">Add to Cart — ' + fmt(pr.price) + "</button></div></article>";
+            html += '<article class="shop-card"><img src="' + escHtml(pr.img) + '" alt="' + escHtml(pr.alt || pr.name) + '" /><div class="shop-card-body"><h3>' + escHtml(pr.name) + "</h3><p>" + escHtml(pr.desc || "") + "</p>" + urduHtml + '<div>' + tagsHtml + '</div><div class="price-line"><span class="price">' + fmt(pr.price) + '</span><span class="free-del">+ FREE delivery</span></div>' + (pr.name === "PROLAN" ? '<p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,600 (save Rs 400)</p>' : '') + '<div class="card-actions"><a class="view-btn" href="#' + pr.id + '">View product</a><a class="order-btn" href="#' + pr.id + '">Order now — ابھی آرڈر کریں</a></div><button class="shop-add-btn" type="button" data-shop-add="' + escHtml(pr.name) + '" data-shop-price="' + pr.price + '">Add to Cart — ' + fmt(pr.price) + "</button></div></article>";
           });
           // Reflow: the grid only ever contains enabled products, so a
           // disabled product leaves no empty cell. One product = centred
@@ -4445,7 +4445,7 @@
             '<div class="buy-col"><h2>' + escHtml(pr.title || pr.name) + '</h2><p class="tagline">' + escHtml(pr.tagline || "") + '</p>' +
             '<div class="price-row"><span class="price-big">' + fmt(pr.price) + '</span><span class="price-note">+ FREE delivery</span></div>' +
             '<p class="cod-note">Cash on Delivery available · Discreet packaging</p>' +
-            (pr.name === "PROLAN" ? '<p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,400 (save Rs 600)</p>' : '') +
+            (pr.name === "PROLAN" ? '<p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,600 (save Rs 400)</p>' : '') +
             '<div class="qty-row"><div class="qty" aria-label="Quantity"><button type="button" data-qty="-1" aria-label="Decrease quantity">−</button><output data-qty-out>1</output><button type="button" data-qty="1" aria-label="Increase quantity">+</button></div>' +
             '<button class="add-btn" type="button" data-add>Add to Cart — <span data-add-total>' + fmt(pr.price) + '</span></button></div>' +
             '<div class="facts"><div><span>Pack size</span><strong>' + escHtml(pr.packSize || "—") + '</strong></div><div><span>For</span><strong>' + escHtml(pr.audience || "—") + '</strong></div><div><span>Delivery</span><strong>3 days</strong></div><div><span>Courier</span><strong>TCS / Leopards</strong></div><div><span>Payment</span><strong>Cash on Delivery</strong></div><div><span>Delivery fee</span><strong>Free</strong></div></div>' +
