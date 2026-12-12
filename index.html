@@ -241,6 +241,13 @@
       }
       .landing-call-btn { background: var(--green-900); color: #fdfaf0; border: 1px solid var(--green-900); }
       .landing-wa-btn { background: #25d366; color: #06330f; border: 1px solid #1da851; }
+      /* WhatsApp button under landing image gold button (owner, 2026-12-12) */
+      .img-wa-btn {
+        display: flex; justify-content: center; align-items: center; text-align: center;
+        width: 100%; min-height: 3.2rem; margin-top: 0.7rem; padding: 0.8rem 0.6rem;
+        border-radius: 10px; background: #25d366; color: #06330f; border: 1px solid #1da851;
+        font-weight: 800; font-size: 1.05rem; text-decoration: none; box-sizing: border-box;
+      }
       @media (max-width: 420px) { .landing-contact-row { grid-template-columns: 1fr; } }
       @media (max-width: 420px) { .card-actions { grid-template-columns: 1fr; } }
 
@@ -1246,7 +1253,7 @@
       <div id="shopView">
       <section class="intro">
         <div class="landing-top">
-          <div class="landing-img"><img id="landingImg" alt="PROLAN — prostate health supplement, 30 capsules" /><button class="order-btn img-order-btn" type="button" id="landingImgBtn" dir="ltr">Order now — ابھی آرڈر کریں</button></div>
+          <div class="landing-img"><img id="landingImg" alt="PROLAN — prostate health supplement, 30 capsules" /><button class="order-btn img-order-btn" type="button" id="landingImgBtn" dir="ltr">Order now — ابھی آرڈر کریں</button><a class="img-wa-btn js-wa-contact" href="https://wa.me/923086244791?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%DB%8C%DA%A9%D9%85%D8%8C%20%D9%85%D8%AC%DA%BE%DB%92%20PROLAN%20%D8%A2%D8%B1%DA%88%D8%B1%20%DA%A9%D8%B1%D9%86%D8%A7%20%DB%81%DB%92%DB%94%0A%DA%A9%DB%8C%D8%A7%20%D8%A7%D8%B3%20%DA%A9%DB%8C%20%D9%82%DB%8C%D9%85%D8%AA%203%2C000%20%D8%B1%D9%88%D9%BE%DB%92%20%DB%81%DB%92%D8%9F%0A%DA%A9%DB%8C%D8%A7%20%DA%88%DB%8C%D9%84%DB%8C%D9%88%D8%B1%DB%8C%203%20%D8%AF%D9%86%20%D9%85%DB%8C%DA%BA%20%DB%81%D9%88%20%D8%AC%D8%A7%D8%A6%DB%92%20%DA%AF%DB%8C%D8%9F%0A%D9%85%DB%8C%D8%B1%D8%A7%20%D9%86%D8%A7%D9%85%3A%0A%D8%B4%DB%81%D8%B1%3A%0A%D9%85%DA%A9%D9%85%D9%84%20%D9%BE%D8%AA%DB%81%3A%0A%D9%82%D8%B1%DB%8C%D8%A8%DB%8C%20%D9%85%D8%B4%DB%81%D9%88%D8%B1%20%D8%AC%DA%AF%DB%81%20%28%D8%A7%D8%B3%DA%A9%D9%88%D9%84%D8%8C%20%D9%85%D8%B3%D8%AC%D8%AF%D8%8C%20%D8%B3%DA%91%DA%A9%D8%8C%20%DB%81%D9%88%D9%B9%D9%84%D8%8C%20%D8%AF%DA%A9%D8%A7%D9%86%20%D9%88%D8%BA%DB%8C%D8%B1%DB%81%29%3A">WhatsApp پر آرڈر کریں</a></div>
           <form class="order-box landing-form" id="landingOrderForm" data-order novalidate dir="rtl" lang="ur">
           <h3>ابھی آرڈر کریں — پیسے پارسل ملنے پر دیں</h3>
           <p class="order-sub">PROLAN — پارسل ملنے پر <span id="landingFormPrice">3,000</span> روپے نقد ادا کریں۔ پہلے سے کوئی پیسے نہیں دینے، ڈیلیوری بالکل مفت ہے۔</p>
