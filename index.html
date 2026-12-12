@@ -228,6 +228,20 @@
       }
       .landing-prod { font-weight: 700; color: var(--green-950); font-size: 0.95rem; }
       @media (prefers-color-scheme: dark) { .landing-prod { color: var(--ink); } }
+      /* 2-bottle offer + call/WhatsApp row (owner, 2026-12-12) */
+      .offer-line { font-weight: 800; color: var(--green-800); font-size: 1rem; margin: 0.35rem 0 0.8rem; }
+      @media (prefers-color-scheme: dark) { .offer-line { color: var(--gold-soft); } }
+      .landing-form .offer-line { text-align: center; }
+      .shop-card .offer-line { margin: 0.15rem 0 0.2rem; font-size: 0.95rem; }
+      .landing-contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.7rem; direction: ltr; }
+      .landing-contact-row a {
+        display: inline-flex; justify-content: center; align-items: center; text-align: center;
+        min-height: 3.2rem; padding: 0.8rem 0.6rem; border-radius: 10px;
+        font-weight: 800; font-size: 1rem; text-decoration: none;
+      }
+      .landing-call-btn { background: var(--green-900); color: #fdfaf0; border: 1px solid var(--green-900); }
+      .landing-wa-btn { background: #25d366; color: #06330f; border: 1px solid #1da851; }
+      @media (max-width: 420px) { .landing-contact-row { grid-template-columns: 1fr; } }
       @media (max-width: 420px) { .card-actions { grid-template-columns: 1fr; } }
 
       /* Separate product pages (hash routing) */
@@ -1236,6 +1250,7 @@
           <form class="order-box landing-form" id="landingOrderForm" data-order novalidate dir="rtl" lang="ur">
           <h3>ابھی آرڈر کریں — پیسے پارسل ملنے پر دیں</h3>
           <p class="order-sub">PROLAN — پارسل ملنے پر <span id="landingFormPrice">3,000</span> روپے نقد ادا کریں۔ پہلے سے کوئی پیسے نہیں دینے، ڈیلیوری بالکل مفت ہے۔</p>
+          <p class="offer-line" dir="ltr">1 bottle Rs 3,000 · 2 bottles Rs 5,400 (save Rs 600)</p>
           <div class="field">
             <label for="landing-name">آپ کا نام</label>
             <input id="landing-name" name="name" type="text" dir="auto" autocomplete="name" required placeholder="آپ کا نام" />
@@ -1262,6 +1277,10 @@
           </div>
           <div class="ship-row"><span>شپنگ</span><strong>مفت ڈیلیوری</strong></div>
           <button class="order-btn landing-submit" type="submit" id="landingSubmit" dir="ltr">Order now — ابھی آرڈر کریں</button>
+          <div class="landing-contact-row">
+            <a class="landing-call-btn" href="tel:+923086244791">Call: 0308-6244791</a>
+            <a class="landing-wa-btn js-wa-contact" href="https://wa.me/923086244791" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
           <div class="order-confirm" id="landingConfirm" role="status"></div>
           </form>
         </div>
@@ -1272,7 +1291,7 @@
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Free shipping</span>
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg> Cash on delivery</span>
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg> Discreet packaging</span>
-          <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Delivery in 2–5 working days</span>
+          <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Delivery in 3 days</span>
         </div>
       </section>
 
@@ -1295,6 +1314,7 @@
                 </ul>
               </div>
               <div class="price-line"><span class="price">Rs 3,000</span><span class="free-del">+ FREE delivery</span></div>
+              <p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,400 (save Rs 600)</p>
               <div class="card-actions">
                 <a class="view-btn" href="#prolan">View product</a>
                 <a class="order-btn" href="#prolan">Order now — ابھی آرڈر کریں</a>
@@ -1430,6 +1450,7 @@
               <span class="price-big">Rs 3,000</span>
               <span class="price-note">+ FREE delivery</span>
             </div>
+            <p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,400 (save Rs 600)</p>
             <p class="cod-note">Cash on Delivery available · Discreet packaging</p>
 
             <div class="qty-row">
@@ -1444,7 +1465,7 @@
             <div class="facts">
               <div><span>Pack size</span><strong>30 capsules</strong></div>
               <div><span>For</span><strong>Men over 40</strong></div>
-              <div><span>Delivery</span><strong>2–5 working days</strong></div>
+              <div><span>Delivery</span><strong>3 days</strong></div>
               <div><span>Courier</span><strong>TCS / Leopards</strong></div>
               <div><span>Payment</span><strong>Cash on Delivery</strong></div>
               <div><span>Delivery fee</span><strong>Free</strong></div>
@@ -1522,7 +1543,7 @@
             </details>
             <details>
               <summary>How soon will my order arrive?</summary>
-              <p>Orders are dispatched promptly and typically arrive within 2–5 working days via TCS or Leopards.</p>
+              <p>Orders are dispatched promptly and typically arrive within 3 days via TCS or Leopards.</p>
             </details>
             <details>
               <summary>Is the packaging private?</summary>
@@ -1603,7 +1624,7 @@
             <div class="facts">
               <div><span>Pack size</span><strong>See bottle label</strong></div>
               <div><span>For</span><strong>Adult men</strong></div>
-              <div><span>Delivery</span><strong>2–5 working days</strong></div>
+              <div><span>Delivery</span><strong>3 days</strong></div>
               <div><span>Courier</span><strong>TCS / Leopards</strong></div>
               <div><span>Payment</span><strong>Cash on Delivery</strong></div>
               <div><span>Delivery fee</span><strong>Free</strong></div>
@@ -1677,7 +1698,7 @@
             </details>
             <details>
               <summary>How soon will my order arrive?</summary>
-              <p>Orders are dispatched promptly and typically arrive within 2–5 working days via TCS or Leopards.</p>
+              <p>Orders are dispatched promptly and typically arrive within 3 days via TCS or Leopards.</p>
             </details>
             <details>
               <summary>Is the packaging private?</summary>
@@ -1697,7 +1718,9 @@
         <a class="back-link" href="#shop"><span aria-hidden="true">←</span> Back to shop</a>
         <h1>Contact Us</h1>
 
-        <p>The fastest way to reach us is through your order. When you place an order on the <a href="#prolan">Prolan product page</a>, our team calls the mobile number you provide to confirm your order — you can ask any question about your delivery on that call.</p>
+        <p><strong>Call or WhatsApp: <a href="tel:+923086244791">0308-6244791</a></strong> — tap the number to call us, or message us on <a class="js-wa-contact" href="https://wa.me/923086244791" target="_blank" rel="noopener">WhatsApp</a>.</p>
+
+        <p>When you place an order on the <a href="#prolan">Prolan product page</a>, our team also calls the mobile number you provide to confirm your order — you can ask any question about your delivery on that call.</p>
 
         <h2>Before you order</h2>
         <p>Most questions about delivery time, payment and packaging are answered on our <a href="#shipping">Shipping &amp; Delivery page</a> and in the FAQ on the product page.</p>
@@ -1846,8 +1869,7 @@
 
         <h2>Delivery time</h2>
         <ul>
-          <li><strong>Karachi, Lahore, Islamabad, Rawalpindi:</strong> usually 2–4 working days</li>
-          <li><strong>All other cities and towns:</strong> usually 3–7 working days</li>
+          <li><strong>All over Pakistan:</strong> delivery in 3 days</li>
         </ul>
         <p>Your order is dispatched after we confirm it with you on a short phone call. Please keep your phone available after ordering so we can confirm quickly.</p>
 
@@ -2260,7 +2282,7 @@
             <h4>Delivery &amp; payment</h4>
             <ul>
               <li>Free shipping, all over Pakistan</li>
-              <li>Delivery in 2–5 working days</li>
+              <li>Delivery in 3 days</li>
               <li>Courier: TCS / Leopards</li>
               <li>Cash on Delivery on every order</li>
               <li>Plain, discreet packaging</li>
@@ -2693,6 +2715,25 @@
 
         var fmt = function (n) { return "Rs " + n.toLocaleString("en-PK"); };
 
+        // 2-bottle offer (owner, 2026-12-12): PROLAN 1 bottle Rs 3,000,
+        // 2 bottles Rs 5,400 (save Rs 600). Every pair is discounted and
+        // an odd bottle stays full price, so qty 1..5 totals are
+        // 3000 / 5400 / 8400 / 10800 / 13800. The offer applies only to
+        // PROLAN at its standard Rs 3,000 price: another product, or a
+        // manually agreed per-piece price typed in the dashboard, is
+        // never discounted a second time. EVERY total on the page —
+        // landing form, product form, Add to Cart, cart, checkout,
+        // confirmations, order record, dashboard and order emails —
+        // goes through this helper.
+        function totalForQty(name, price, qty) {
+          qty = Math.max(0, parseInt(qty, 10) || 0);
+          if (name === "PROLAN" && price === 3000) {
+            return Math.floor(qty / 2) * 5400 + (qty % 2) * 3000;
+          }
+          return price * qty;
+        }
+        function totalForItem(it) { return totalForQty(it.name, it.price, it.qty); }
+
         // ================= Supabase data layer (staging, 2026-12-04) =================
         // Optional cloud database for orders, product availability and
         // the owner password hash — so the dashboard shows the same data
@@ -2898,7 +2939,7 @@
           }, 12000);
           try {
             var itemsText = (orderData.items || []).map(function (it) { return it.qty + " x " + it.name + " (" + fmt(it.price) + ")"; }).join(", ");
-            var total = (orderData.items || []).reduce(function (s, it) { return s + it.qty * it.price; }, 0);
+            var total = (orderData.items || []).reduce(function (s, it) { return s + totalForItem(it); }, 0);
             var payload = {
               _subject: "New Order #" + orderId + " — Herbal & Unique — " + itemsText + " — " + fmt(total),
               _template: "table",
@@ -2959,7 +3000,7 @@
 
         function cartTotals() {
           var n = 0, p = 0;
-          Object.keys(cart).forEach(function (k) { n += cart[k].qty; p += cart[k].qty * cart[k].price; });
+          Object.keys(cart).forEach(function (k) { n += cart[k].qty; p += totalForQty(k, cart[k].price, cart[k].qty); });
           return { count: n, price: p };
         }
 
@@ -2969,8 +3010,8 @@
           names.forEach(function (name) {
             var item = cart[name];
             totalItems += item.qty;
-            totalPrice += item.qty * item.price;
-            html += "<li><span class=\"cart-item-text\">" + name + " — " + fmt(item.qty * item.price) + "</span>" +
+            totalPrice += totalForQty(name, item.price, item.qty);
+            html += "<li><span class=\"cart-item-text\">" + name + " — " + fmt(totalForQty(name, item.price, item.qty)) + "</span>" +
               "<span class=\"qty\" aria-label=\"Quantity for " + name + "\">" +
               "<button type=\"button\" data-cart-dec=\"" + name + "\" aria-label=\"Decrease quantity\"" + (item.qty <= 1 ? " disabled" : "") + ">−</button>" +
               "<output>" + item.qty + "</output>" +
@@ -3052,7 +3093,7 @@
           function sync() {
             price = curPrice(); name = curName();
             out.textContent = qty;
-            var total = fmt(price * qty);
+            var total = fmt(totalForQty(name, price, qty));
             // Re-query the add-total span every time: the Add button's innerHTML is
             // temporarily replaced with "Added" feedback, which detaches the old span.
             var liveAddTotal = section.querySelector("[data-add-total]");
@@ -3071,7 +3112,7 @@
               // amount due whenever the cart held a different quantity.
               liveCompleteTotal.textContent = total;
             }
-            if (formPrice) formPrice.textContent = (price * qty).toLocaleString("en-PK");
+            if (formPrice) formPrice.textContent = totalForQty(name, price, qty).toLocaleString("en-PK");
           }
           qtyResetters.push(function () { qty = 1; sync(); });
           section.querySelectorAll("[data-qty]").forEach(function (btn) {
@@ -3136,8 +3177,8 @@
             var buyer = form.querySelector('[name="name"]').value.trim();
             var city = form.querySelector('[name="city"]').value.trim();
             confirm.innerHTML = "<strong>آرڈر کی تصدیق ہو گئی — شکریہ، " + buyer.replace(/</g, "&lt;") + "!</strong>" +
-              qty + " × " + name + " · کل رقم " + fmt(price * qty) + " (کیش آن ڈیلیوری، مفت ڈیلیوری) · " +
-              city.replace(/</g, "&lt;") + " میں 2–5 کاروباری دنوں میں TCS / Leopards کے ذریعے ڈیلیوری ہوگی۔";
+              qty + " × " + name + " · کل رقم " + fmt(totalForQty(name, price, qty)) + " (کیش آن ڈیلیوری، مفت ڈیلیوری) · " +
+              city.replace(/</g, "&lt;") + " میں 3 دنوں میں TCS / Leopards کے ذریعے ڈیلیوری ہوگی۔";
             confirm.classList.add("show");
             var orderData = { source: "Store", customer: buyer, phone: form.querySelector('[name="phone"]').value.trim(), address: form.querySelector('[name="address"]').value.trim(), landmark: form.querySelector('[name="landmark"]').value.trim(), city: city, items: [{ name: curName(), qty: qty, price: curPrice() }] };
             var newOrderId = addSellerOrder(orderData);
@@ -3193,8 +3234,8 @@
             // Re-query the total span: restoring the button's innerHTML
             // (order resetter below) detaches the captured node.
             var lt = document.getElementById("landingTotal");
-            if (lt) lt.textContent = fmt(p * lqty);
-            if (lPriceEl) lPriceEl.textContent = (p * lqty).toLocaleString("en-PK");
+            if (lt) lt.textContent = fmt(totalForQty("PROLAN", p, lqty));
+            if (lPriceEl) lPriceEl.textContent = totalForQty("PROLAN", p, lqty).toLocaleString("en-PK");
           }
           var minus = document.getElementById("landingQtyMinus");
           var plus = document.getElementById("landingQtyPlus");
@@ -3219,8 +3260,8 @@
             var city = lform.querySelector('[name="city"]').value.trim();
             var p = lPrice();
             lConfirm.innerHTML = "<strong>آرڈر کی تصدیق ہو گئی — شکریہ، " + esc(buyer) + "!</strong>" +
-              lqty + " × PROLAN · کل رقم " + fmt(p * lqty) + " (کیش آن ڈیلیوری، مفت ڈیلیوری) · " +
-              esc(city) + " میں 2–5 کاروباری دنوں میں TCS / Leopards کے ذریعے ڈیلیوری ہوگی۔";
+              lqty + " × PROLAN · کل رقم " + fmt(totalForQty("PROLAN", p, lqty)) + " (کیش آن ڈیلیوری، مفت ڈیلیوری) · " +
+              esc(city) + " میں 3 دنوں میں TCS / Leopards کے ذریعے ڈیلیوری ہوگی۔";
             lConfirm.classList.add("show");
             var orderData = { source: "Store", customer: buyer, phone: lform.querySelector('[name="phone"]').value.trim(), address: lform.querySelector('[name="address"]').value.trim(), landmark: "", city: city, items: [{ name: "PROLAN", qty: lqty, price: p }] };
             var newOrderId = addSellerOrder(orderData);
@@ -3261,12 +3302,12 @@
           var totalPrice = 0, summary = "";
           Object.keys(cart).forEach(function (name) {
             var item = cart[name];
-            totalPrice += item.qty * item.price;
+            totalPrice += totalForQty(name, item.price, item.qty);
             summary += " · " + item.qty + " × " + name;
           });
           cartConfirm.innerHTML = "<strong>آرڈر کی تصدیق ہو گئی — شکریہ، " + esc(buyer) + "!</strong>" +
             "آپ کا آرڈر" + summary + " · کل رقم " + fmt(totalPrice) + " (کیش آن ڈیلیوری، مفت ڈیلیوری) · " +
-            esc(city) + " میں 2–5 کاروباری دنوں میں TCS / Leopards کے ذریعے ڈیلیوری ہوگی۔";
+            esc(city) + " میں 3 دنوں میں TCS / Leopards کے ذریعے ڈیلیوری ہوگی۔";
           cartConfirm.classList.add("show");
           var cartItemsArr = Object.keys(cart).map(function (n) { return { name: n, qty: cart[n].qty, price: cart[n].price }; });
           var cartOrderData = { source: "Store", customer: buyer, phone: cartCheckoutForm.querySelector('[name="phone"]').value.trim(), address: cartCheckoutForm.querySelector('[name="address"]').value.trim(), landmark: cartCheckoutForm.querySelector('[name="landmark"]').value.trim(), city: city, items: cartItemsArr };
@@ -3382,7 +3423,7 @@
         }
         function orderTotal(o) {
           var t = 0;
-          o.items.forEach(function (it) { t += it.qty * it.price; });
+          o.items.forEach(function (it) { t += totalForItem(it); });
           return t;
         }
         function orderItemsText(o) {
@@ -3492,7 +3533,7 @@
         // TOTAL Product cost) × pieces, floored at 0, summed over the items.
         function orderLossOfProfit(o) {
           var t = 0;
-          o.items.forEach(function (it) { t += Math.max(0, it.price - itemCost(it)) * it.qty; });
+          o.items.forEach(function (it) { t += Math.max(0, totalForItem(it) - itemCost(it) * it.qty); });
           return t;
         }
         function orderMath(o) {
@@ -3553,12 +3594,12 @@
               if (!st) { st = map[it.name] = { name: it.name, units: 0, revenue: 0, productCost: 0, packet: 0, adComp: 0, shipComp: 0, ret: 0, cashLoss: 0, profit: 0, lossOfProfit: 0 }; list.push(st); }
               var c = itemComponents(it);
               if (o.status === "returned") {
-                var w = val > 0 ? (it.qty * it.price) / val : 1 / o.items.length;
+                var w = val > 0 ? totalForItem(it) / val : 1 / o.items.length;
                 st.ret += effRet(o) * w;
                 st.cashLoss += (c.ad + c.ship) * it.qty + effRet(o) * w;
-                st.lossOfProfit += Math.max(0, it.price - itemCost(it)) * it.qty;
+                st.lossOfProfit += Math.max(0, totalForItem(it) - itemCost(it) * it.qty);
               } else {
-                st.units += it.qty; st.revenue += it.qty * it.price;
+                st.units += it.qty; st.revenue += totalForItem(it);
                 st.packet += c.packet * it.qty; st.adComp += c.ad * it.qty; st.shipComp += c.ship * it.qty;
                 st.productCost += itemCost(it) * it.qty;
               }
@@ -3617,7 +3658,7 @@
         function sendManualOrderEmail(order, orderId) {
           try {
             var itemsText = (order.items || []).map(function (it) { return it.qty + " x " + it.name + " (" + fmt(it.price) + ")"; }).join(", ");
-            var total = (order.items || []).reduce(function (s, it) { return s + it.qty * it.price; }, 0);
+            var total = (order.items || []).reduce(function (s, it) { return s + totalForItem(it); }, 0);
             var payload = {
               _subject: "Manual Order #" + orderId + " \u2014 Herbal & Unique \u2014 " + itemsText + " \u2014 " + fmt(total) + " \u2014 entered in dashboard",
               _template: "table",
@@ -4005,7 +4046,7 @@
           var steps = ["Placed", "Confirmed", "Shipped", "Delivered"];
           var idx = stepIndex[o.status];
           var stepsHtml = '<div class="steps">' + steps.map(function (st, i) { return '<span class="step' + (i <= idx && o.status !== "cancelled" && o.status !== "returned" && o.status !== "closed" ? " done" : "") + '">' + st + "</span>"; }).join("") + "</div>";
-          var itemsHtml = o.items.map(function (it) { return '<div class="od-item"><span>' + it.qty + " × " + escHtml(it.name) + "</span><span>" + fmt(it.qty * it.price) + "</span></div>"; }).join("");
+          var itemsHtml = o.items.map(function (it) { return '<div class="od-item"><span>' + it.qty + " × " + escHtml(it.name) + "</span><span>" + fmt(totalForItem(it)) + "</span></div>"; }).join("");
           var actions = "";
           if (statusFlow[o.status]) actions += '<button class="action-btn" type="button" data-action="' + o.id + '">' + statusAction[o.status] + "</button>";
           if (o.status === "shipped" || o.status === "delivered") actions += '<button class="return-btn" type="button" data-return="' + o.id + '">Mark returned</button>';
@@ -4366,7 +4407,7 @@
             visible++;
             var tagsHtml = (pr.tags || []).map(function (t) { return '<span class="tag-pill">' + escHtml(t) + "</span>"; }).join("");
             var urduHtml = urduBenefitsHtml(pr);
-            html += '<article class="shop-card"><img src="' + escHtml(pr.img) + '" alt="' + escHtml(pr.alt || pr.name) + '" /><div class="shop-card-body"><h3>' + escHtml(pr.name) + "</h3><p>" + escHtml(pr.desc || "") + "</p>" + urduHtml + '<div>' + tagsHtml + '</div><div class="price-line"><span class="price">' + fmt(pr.price) + '</span><span class="free-del">+ FREE delivery</span></div><div class="card-actions"><a class="view-btn" href="#' + pr.id + '">View product</a><a class="order-btn" href="#' + pr.id + '">Order now — ابھی آرڈر کریں</a></div><button class="shop-add-btn" type="button" data-shop-add="' + escHtml(pr.name) + '" data-shop-price="' + pr.price + '">Add to Cart — ' + fmt(pr.price) + "</button></div></article>";
+            html += '<article class="shop-card"><img src="' + escHtml(pr.img) + '" alt="' + escHtml(pr.alt || pr.name) + '" /><div class="shop-card-body"><h3>' + escHtml(pr.name) + "</h3><p>" + escHtml(pr.desc || "") + "</p>" + urduHtml + '<div>' + tagsHtml + '</div><div class="price-line"><span class="price">' + fmt(pr.price) + '</span><span class="free-del">+ FREE delivery</span></div>' + (pr.name === "PROLAN" ? '<p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,400 (save Rs 600)</p>' : '') + '<div class="card-actions"><a class="view-btn" href="#' + pr.id + '">View product</a><a class="order-btn" href="#' + pr.id + '">Order now — ابھی آرڈر کریں</a></div><button class="shop-add-btn" type="button" data-shop-add="' + escHtml(pr.name) + '" data-shop-price="' + pr.price + '">Add to Cart — ' + fmt(pr.price) + "</button></div></article>";
           });
           // Reflow: the grid only ever contains enabled products, so a
           // disabled product leaves no empty cell. One product = centred
@@ -4397,9 +4438,10 @@
             '<div class="buy-col"><h2>' + escHtml(pr.title || pr.name) + '</h2><p class="tagline">' + escHtml(pr.tagline || "") + '</p>' +
             '<div class="price-row"><span class="price-big">' + fmt(pr.price) + '</span><span class="price-note">+ FREE delivery</span></div>' +
             '<p class="cod-note">Cash on Delivery available · Discreet packaging</p>' +
+            (pr.name === "PROLAN" ? '<p class="offer-line">1 bottle Rs 3,000 · 2 bottles Rs 5,400 (save Rs 600)</p>' : '') +
             '<div class="qty-row"><div class="qty" aria-label="Quantity"><button type="button" data-qty="-1" aria-label="Decrease quantity">−</button><output data-qty-out>1</output><button type="button" data-qty="1" aria-label="Increase quantity">+</button></div>' +
             '<button class="add-btn" type="button" data-add>Add to Cart — <span data-add-total>' + fmt(pr.price) + '</span></button></div>' +
-            '<div class="facts"><div><span>Pack size</span><strong>' + escHtml(pr.packSize || "—") + '</strong></div><div><span>For</span><strong>' + escHtml(pr.audience || "—") + '</strong></div><div><span>Delivery</span><strong>2–5 working days</strong></div><div><span>Courier</span><strong>TCS / Leopards</strong></div><div><span>Payment</span><strong>Cash on Delivery</strong></div><div><span>Delivery fee</span><strong>Free</strong></div></div>' +
+            '<div class="facts"><div><span>Pack size</span><strong>' + escHtml(pr.packSize || "—") + '</strong></div><div><span>For</span><strong>' + escHtml(pr.audience || "—") + '</strong></div><div><span>Delivery</span><strong>3 days</strong></div><div><span>Courier</span><strong>TCS / Leopards</strong></div><div><span>Payment</span><strong>Cash on Delivery</strong></div><div><span>Delivery fee</span><strong>Free</strong></div></div>' +
             '<div class="product-tags">' + tagsDivHtml(pr) + '</div>' +
             '<form class="order-box" data-order novalidate dir="rtl" lang="ur"><h3>ابھی آرڈر کریں — پیسے پارسل ملنے پر دیں</h3><p class="order-sub">نیچے اپنی معلومات لکھیں — پارسل ملنے پر <span data-form-price>' + pr.price.toLocaleString("en-PK") + '</span> روپے نقد ادا کریں۔ پہلے سے کوئی پیسے نہیں دینے، ڈیلیوری بالکل مفت ہے۔</p>' +
             '<div class="field"><label for="' + uid + '-name">آپ کا نام</label><input id="' + uid + '-name" name="name" type="text" dir="auto" autocomplete="name" required placeholder="آپ کا نام" /></div>' +
@@ -4754,7 +4796,7 @@
             }
             var unit = parseInt(unitInp.value, 10);
             if (isNaN(unit) || unit < 0) unit = pr ? pr.price : 0;
-            total += unit * qty;
+            total += totalForQty(name, unit, qty);
           });
           document.getElementById("moTotal").textContent = fmt(total);
           return total;
@@ -4964,6 +5006,13 @@
         document.getElementById("waBtn").addEventListener("click", function () {
           try { if (window.fbq) fbq('track', 'Contact'); } catch (e) {}
           window.open("https://wa.me/923086244791", "_blank", "noopener");
+        });
+        // Landing-form + Contact-page WhatsApp links fire the same
+        // guarded Pixel Contact event; the anchor itself opens the chat.
+        document.querySelectorAll(".js-wa-contact").forEach(function (a) {
+          a.addEventListener("click", function () {
+            try { if (window.fbq) fbq('track', 'Contact'); } catch (e) {}
+          });
         });
 
         // Arriving with #disclaimer in the URL (e.g. an older shared link)
