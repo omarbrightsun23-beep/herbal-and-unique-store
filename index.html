@@ -3931,6 +3931,7 @@
         }
         document.addEventListener("click", function (e) {
           if (e.target.closest("[data-track-updates]")) { openTrackUpdates(); return; }
+          if (e.target.closest("#trackUpdatesModal [data-order-open]")) closeModal("trackUpdatesModal");
           var tr = e.target.closest("[data-track-result]");
           if (tr) loadTrackResult(findOrder(parseInt(tr.getAttribute("data-track-result"), 10)));
         });
