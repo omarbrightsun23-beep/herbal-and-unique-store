@@ -847,6 +847,12 @@
       .modal-overlay.show { display: flex; align-items: flex-start; justify-content: center; }
       .modal-panel { background: var(--dash-card); color: var(--dash-ink); width: min(680px, 100%); border-radius: 14px; padding: 1.3rem 1.3rem 1.6rem; box-shadow: 0 18px 44px rgba(0,0,0,.28); margin: auto 0; }
       .modal-panel h3 { font-size: 1.3rem; margin: 0; }
+      .track-updates-list { display: grid; gap: 0.7rem; margin: 0.8rem 0 1rem; }
+      .track-update-card { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; justify-content: space-between; border: 1px solid var(--dash-line); border-radius: 12px; padding: 0.85rem 1rem; background: var(--dash-card); }
+      .track-update-card strong { display: block; }
+      .track-update-card small { display: block; color: var(--dash-muted); margin-top: 0.15rem; }
+      .track-live-frame { width: 100%; height: min(62vh, 640px); border: 1px solid var(--dash-line); border-radius: 12px; background: #fff; }
+      .track-live-head { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; margin: 0.4rem 0 0.6rem; }
       .modal-sub { color: var(--dash-muted); font-size: 0.9rem; margin: 0.3rem 0 1rem; }
       .dash-form-grid { display: grid; grid-template-columns: 1fr; gap: 0.8rem; }
       @media (min-width: 620px) { .dash-form-grid.two { grid-template-columns: 1fr 1fr; } }
@@ -2214,6 +2220,19 @@
       </div>
     </div>
 
+    <!-- Recent tracking updates modal -->
+    <div class="modal-overlay" id="trackUpdatesModal">
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="trackUpdatesTitle" style="width:min(920px,100%);">
+        <h3 id="trackUpdatesTitle">Recent tracking updates</h3>
+        <p class="modal-sub" id="trackUpdatesSub">Latest shipped orders. Select an order to load its live courier result below.</p>
+        <div class="track-updates-list" id="trackUpdatesList"></div>
+        <div class="track-live-head"><strong id="trackLiveTitle">Live courier result</strong><a class="ghost-btn" id="trackLiveOpen" href="#" target="_blank" rel="noopener">Open official page</a></div>
+        <iframe class="track-live-frame" id="trackLiveFrame" title="Live courier tracking result" loading="lazy"></iframe>
+        <p class="modal-sub" style="margin-top:0.7rem;">If a courier page stays blank inside Dashboard, use “Open official page”. For Leopards/Trax, tracking number is copied — paste it there.</p>
+        <div class="modal-actions"><button class="ghost-btn" type="button" data-close-modal="trackUpdatesModal">Close</button></div>
+      </div>
+    </div>
+
     <!-- Mark shipped modal -->
     <div class="modal-overlay" id="shipModal">
       <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="shipTitle" style="width:min(480px,100%);">
@@ -2744,7 +2763,7 @@
           var n = String(tracking || "").replace(/\s+/g, "");
           if (!n) return "";
           var c = String(courier || "").toLowerCase();
-          if (c.indexOf("gpo") >= 0 || c.indexOf("pakistan post") >= 0) return "https://ep.gov.pk/track.asp";
+          if (c.indexOf("gpo") >= 0 || c.indexOf("pakistan post") >= 0) return "https://ep.gov.pk/emtts/EPTrack_Live.aspx?ArticleIDz=" + encodeURIComponent(n);
           if (c.indexOf("tcs") >= 0) return "https://www.tcsexpress.com/track/" + encodeURIComponent(n);
           if (c.indexOf("leopard") >= 0) return "https://pk.leopardscourier.com/tracking";
           if (c.indexOf("postex") >= 0) return "https://merchant.postex.pk/?cn=" + encodeURIComponent(n);
@@ -3882,11 +3901,39 @@
           var html = "";
           if (counts.pending) html += '<div class="todo-item"><span><strong>' + counts.pending + "</strong> new order" + (counts.pending > 1 ? "s" : "") + ' waiting for confirmation</span><button class="ghost-btn" type="button" data-goto-filter="pending">Review</button></div>';
           if (counts.confirmed) html += '<div class="todo-item"><span><strong>' + counts.confirmed + "</strong> confirmed order" + (counts.confirmed > 1 ? "s" : "") + ' to pack &amp; ship</span><button class="ghost-btn" type="button" data-goto-filter="confirmed">Review</button></div>';
-          if (counts.shipped) html += '<div class="todo-item"><span><strong>' + counts.shipped + "</strong> order" + (counts.shipped > 1 ? "s" : "") + ' out for delivery</span><button class="action-btn" type="button" data-goto-filter="shipped">TRACK</button></div>';
+          if (counts.shipped) html += '<div class="todo-item"><span><strong>' + counts.shipped + "</strong> order" + (counts.shipped > 1 ? "s" : "") + ' out for delivery</span><button class="action-btn" type="button" data-track-updates="1">TRACK</button></div>';
           if (!html) html = '<p style="margin:0;color:var(--dash-muted);">All caught up — no orders waiting on you.</p>';
           document.getElementById("todoList").innerHTML = html;
         }
 
+
+        function loadTrackResult(o) {
+          if (!o) return;
+          var url = courierTrackUrl(o.courier, o.tracking);
+          var title = document.getElementById("trackLiveTitle");
+          var frame = document.getElementById("trackLiveFrame");
+          var open = document.getElementById("trackLiveOpen");
+          if (title) title.textContent = "Order #" + o.id + " · " + (o.courier || "Courier") + " · " + (o.tracking || "No tracking number");
+          if (frame) frame.src = url || "about:blank";
+          if (open) open.href = url || "#";
+          if (o.tracking && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(String(o.tracking).replace(/\s+/g, "")).catch(function () {});
+        }
+        function openTrackUpdates() {
+          var shipped = sellerOrders.filter(function (o) { return o.status === "shipped"; });
+          var list = document.getElementById("trackUpdatesList");
+          var sub = document.getElementById("trackUpdatesSub");
+          if (sub) sub.textContent = shipped.length + " order" + (shipped.length === 1 ? "" : "s") + " out for delivery · checked " + new Date().toLocaleString("en-PK", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + ". Select an order for its live courier result.";
+          if (list) list.innerHTML = shipped.map(function (o) {
+            return '<div class="track-update-card"><span><strong>#' + o.id + " · " + escHtml(o.customer) + " · " + escHtml(o.city) + '</strong><small>' + escHtml(o.courier || "Courier not saved") + " · " + escHtml(o.tracking || "No tracking number") + (o.shippedAt ? " · Shipped " + escHtml(o.shippedAt) : "") + '</small></span><span><button class="action-btn" type="button" data-track-result="' + o.id + '">TRACK</button> <button class="ghost-btn" type="button" data-order-open="' + o.id + '">Details</button></span></div>';
+          }).join("") || '<p style="margin:0;color:var(--dash-muted);">No shipped orders right now.</p>';
+          openModal("trackUpdatesModal");
+          if (shipped.length) loadTrackResult(shipped[0]);
+        }
+        document.addEventListener("click", function (e) {
+          if (e.target.closest("[data-track-updates]")) { openTrackUpdates(); return; }
+          var tr = e.target.closest("[data-track-result]");
+          if (tr) loadTrackResult(findOrder(parseInt(tr.getAttribute("data-track-result"), 10)));
+        });
         function renderRecent() {
           var html = "";
           sellerOrders.slice(0, 5).forEach(function (o) {
