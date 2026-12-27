@@ -2241,7 +2241,7 @@
         <form id="shipForm" novalidate>
           <div class="dash-form-grid">
             <div class="dash-field"><label for="sf-courier">Courier</label><select id="sf-courier"><option>TCS</option><option>GPO</option><option>Leopards</option><option>PostEx</option><option>Trax</option><option>Other</option></select></div>
-            <div class="dash-field"><label for="sf-tracking">Tracking number <span class="req">*</span></label><input id="sf-tracking" type="text" required placeholder="e.g. TCS-784512963" /></div>
+            <div class="dash-field"><label for="sf-tracking" id="sf-tracking-label">Tracking / COD number <span class="req">*</span></label><input id="sf-tracking" type="text" required placeholder="Enter courier tracking / GPO COD number" /></div>
             <div class="dash-field"><label>Shipment booking — already inside Product Cost</label><div class="info-box" id="sf-shipinfo" style="margin-top:0;">—</div><div class="hint">Booking is one part of this product's TOTAL Product Cost, so it is already counted in the profit math — it is not charged again here. To change the booking part for this order only, use Orders → Details → “Adjust costs &amp; price — this order only”.</div></div>
           </div>
           <div class="modal-actions">
@@ -2854,9 +2854,29 @@
             status: r.status || "pending"
           };
         }
+        var ORDER_EXTRA_FIELDS = ["courier", "tracking", "shippedAt", "receiverName", "receiverPhone", "deliveredAt", "returnedAt", "returnReason", "returnNote", "returnReceivedBy", "returnCondition", "returnMoneyType", "returnAmount", "retCost", "shipCost", "adCost", "costEdited"];
+        function orderExtras(o) {
+          var x = {};
+          ORDER_EXTRA_FIELDS.forEach(function (k) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== "") x[k] = o[k]; });
+          return x;
+        }
+        function applyOrderExtras(o, x) {
+          if (!o || !x) return o;
+          ORDER_EXTRA_FIELDS.forEach(function (k) { if (x[k] !== undefined && x[k] !== null && x[k] !== "") o[k] = x[k]; });
+          return o;
+        }
+        function sbSaveOrderExtras() {
+          try {
+            if (typeof sellerOrders === "undefined" || !sellerOrders) return;
+            var map = {};
+            sellerOrders.forEach(function (o) { var x = orderExtras(o); if (Object.keys(x).length) map[o.id] = x; });
+            sbUpsert("hu_settings", [{ key: "order_extras", value: JSON.stringify(map) }]);
+          } catch (e) {}
+        }
         function sbUpsertOrder(o) {
           if (!o) return;
           sbUpsert("hu_orders", [sbOrderRow(o)]);
+          sbSaveOrderExtras();
         }
         // ---- Products (Enable / Disable state) ----
         function sbUpsertProduct(pr) {
@@ -2886,10 +2906,18 @@
               } catch (e) {}
             }
           }).catch(function () {}).then(function () {
+          sbFetch("hu_settings?select=value&key=eq.order_extras").then(function (rows) {
+            var extrasMap = {};
+            if (rows && rows.length) { try { extrasMap = JSON.parse(rows[0].value || "{}") || {}; } catch (e) {} }
+            // This device's saved courier/tracking (e.g. GPO COD number)
+            // wins over an older database copy, then is saved back below.
+            sellerOrders.forEach(function (o) { var x = orderExtras(o); if (Object.keys(x).length) extrasMap[o.id] = Object.assign({}, extrasMap[o.id] || {}, x); });
+            return extrasMap;
+          }).catch(function () { return {}; }).then(function (extrasMap) {
           sbFetch("hu_orders?select=*&order=id.desc").then(function (rows) {
             if (Object.prototype.toString.call(rows) !== "[object Array]") return;
             var dbIds = {};
-            var loaded = rows.map(function (r) { dbIds[r.id] = 1; return sbRowToOrder(r); }).filter(function (o) { return !deletedOrderIds[o.id]; });
+            var loaded = rows.map(function (r) { dbIds[r.id] = 1; return applyOrderExtras(sbRowToOrder(r), extrasMap[r.id]); }).filter(function (o) { return !deletedOrderIds[o.id]; });
             // One-time backfill: real orders that exist only in this
             // browser (ids >= 1009 — the seeded samples are 1000–1008)
             // are pushed up and kept, so nothing the owner already has
@@ -2901,8 +2929,10 @@
             sellerOrders = loaded.concat(localOnly).sort(function (a, b) { return b.id - a.id; });
             sellerOrders.forEach(function (o) { if (o.id >= nextOrderId) nextOrderId = o.id + 1; });
             saveSellerOrders();
+            sbSaveOrderExtras();
             renderDashboard();
           }).catch(function () {});
+          });
           });
           // Products: apply the stored Enable/Disable state over the
           // built-in defaults, then repaint shop + dashboard lists.
@@ -3924,7 +3954,7 @@
           var sub = document.getElementById("trackUpdatesSub");
           if (sub) sub.textContent = shipped.length + " order" + (shipped.length === 1 ? "" : "s") + " out for delivery · checked " + new Date().toLocaleString("en-PK", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + ". Select an order for its live courier result.";
           if (list) list.innerHTML = shipped.map(function (o) {
-            return '<div class="track-update-card"><span><strong>#' + o.id + " · " + escHtml(o.customer) + " · " + escHtml(o.city) + '</strong><small>' + escHtml(o.courier || "Courier not saved") + " · " + escHtml(o.tracking || "No tracking number") + (o.shippedAt ? " · Shipped " + escHtml(o.shippedAt) : "") + '</small></span><span><button class="action-btn" type="button" data-track-result="' + o.id + '">TRACK</button> <button class="ghost-btn" type="button" data-order-open="' + o.id + '">Details</button></span></div>';
+            return '<div class="track-update-card"><span><strong>#' + o.id + " · " + escHtml(o.customer) + " · " + escHtml(o.city) + '</strong><small>' + escHtml(o.courier || "Courier not saved") + " · " + escHtml(o.tracking ? ((o.courier === "GPO" ? "GPO COD " : "") + o.tracking) : "No COD/tracking number saved — open Details to add") + (o.shippedAt ? " · Shipped " + escHtml(o.shippedAt) : "") + '</small></span><span><button class="action-btn" type="button" data-track-result="' + o.id + '">TRACK</button> <button class="ghost-btn" type="button" data-order-open="' + o.id + '">Details</button></span></div>';
           }).join("") || '<p style="margin:0;color:var(--dash-muted);">No shipped orders right now.</p>';
           openModal("trackUpdatesModal");
           if (shipped.length) loadTrackResult(shipped[0]);
@@ -3960,6 +3990,7 @@
           // adjust costs) all live in the order detail drawer.
           var actions = "";
           if (statusFlow[o.status]) actions += '<button class="action-btn" type="button" data-action="' + o.id + '">' + statusAction[o.status] + "</button>";
+          if (!o.tracking && (o.status === "shipped" || o.status === "delivered")) actions += '<button class="action-btn" type="button" data-edit-ship="' + o.id + '">Add COD no.</button>';
           if (o.tracking && courierTrackUrl(o.courier, o.tracking)) actions += '<a class="action-btn" href="' + escHtml(courierTrackUrl(o.courier, o.tracking)) + '" target="_blank" rel="noopener" title="Track ' + escHtml(o.courier || "courier") + ' parcel ' + escHtml(o.tracking) + '" onclick="if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(\'' + escHtml(String(o.tracking).replace(/\s+/g, "")) + '\').catch(function(){});}">TRACK</a>';
           actions += '<button class="ghost-btn" type="button" data-order-open="' + o.id + '">Details</button>';
           return '<div class="order-row">' +
@@ -4124,9 +4155,11 @@
           if (o.tracking) {
             shipBox = '<div class="info-box"><h5>Shipment &amp; tracking</h5>' +
               '<p><span>Courier:</span> <strong>' + escHtml(o.courier || "TCS / Leopards") + '</strong></p>' +
-              '<p><span>Tracking number:</span> <strong>' + escHtml(o.tracking) + '</strong></p>' +
+              '<p><span>' + (o.courier === "GPO" ? "GPO COD / article number:" : "Tracking / COD number:") + '</span> <strong>' + escHtml(o.tracking) + '</strong></p>' +
               (o.shippedAt ? '<p><span>Shipped:</span> ' + escHtml(o.shippedAt) + '</p>' : "") +
               '<p style="margin-top:0.5rem;">' + (courierTrackUrl(o.courier, o.tracking) ? '<a class="ghost-btn" href="' + escHtml(courierTrackUrl(o.courier, o.tracking)) + '" target="_blank" rel="noopener">TRACK</a> ' : '') + '<button class="ghost-btn" type="button" data-edit-ship="' + o.id + '">Edit tracking</button></p></div>';
+          } else if (o.status === "shipped" || o.status === "delivered") {
+            shipBox = '<div class="info-box"><h5>Shipment &amp; tracking</h5><p>No courier / GPO COD number saved for this order yet.</p><p style="margin-top:0.5rem;"><button class="action-btn" type="button" data-edit-ship="' + o.id + '">Add courier / GPO COD number</button></p></div>';
           }
           var delBox = "";
           if (o.status === "delivered" && o.receiverName) {
@@ -4336,10 +4369,19 @@
           document.getElementById("shipSub").textContent = "Parcel for " + o.customer + ", " + o.city + " · " + fmt(orderTotal(o)) + " COD.";
           document.getElementById("sf-courier").value = o.courier || "TCS";
           document.getElementById("sf-tracking").value = o.tracking || "";
+          updateShipTrackingLabel();
           document.getElementById("sf-shipinfo").innerHTML = o.items.map(function (it) { var c = itemComponents(it); return '<p style="margin:0 0 0.3rem;"><strong>' + escHtml(it.name) + '</strong> × ' + it.qty + ' — Shipment booking ' + fmt(c.ship) + ' per piece (' + fmt(c.ship * it.qty) + ' total), inside TOTAL Product Cost ' + fmt(itemCost(it)) + ' per piece.</p>'; }).join("");
           openModal("shipModal");
           setTimeout(function () { document.getElementById("sf-tracking").focus(); }, 60);
         }
+        function updateShipTrackingLabel() {
+          var c = document.getElementById("sf-courier").value;
+          var label = document.getElementById("sf-tracking-label");
+          var input = document.getElementById("sf-tracking");
+          if (label) label.innerHTML = (c === "GPO" ? "GPO COD / article number" : "Tracking / COD number") + ' <span class="req">*</span>';
+          if (input) input.placeholder = c === "GPO" ? "Enter GPO COD / article number" : "Enter courier tracking / COD number";
+        }
+        document.getElementById("sf-courier").addEventListener("change", updateShipTrackingLabel);
         document.getElementById("shipForm").addEventListener("submit", function (e) {
           e.preventDefault();
           var tr = document.getElementById("sf-tracking").value.trim();
@@ -4348,7 +4390,7 @@
           var extra = { courier: document.getElementById("sf-courier").value, tracking: tr };
           if (!shipEditMode) extra.shippedAt = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + " · " + new Date().toLocaleTimeString("en-PK", { hour: "numeric", minute: "2-digit" }).toLowerCase();
           closeModal("shipModal");
-          if (shipEditMode) { Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); renderDashboard(); if (document.getElementById("odOverlay").classList.contains("show")) openOrderDetail(o.id); dashToast("Tracking updated — Order #" + o.id); }
+          if (shipEditMode) { Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); sbUpsertOrder(o); renderDashboard(); if (document.getElementById("odOverlay").classList.contains("show")) openOrderDetail(o.id); dashToast("Tracking updated — Order #" + o.id); }
           else setOrderStatus(o.id, "shipped", extra);
         });
 
