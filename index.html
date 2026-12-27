@@ -3882,7 +3882,7 @@
           var html = "";
           if (counts.pending) html += '<div class="todo-item"><span><strong>' + counts.pending + "</strong> new order" + (counts.pending > 1 ? "s" : "") + ' waiting for confirmation</span><button class="ghost-btn" type="button" data-goto-filter="pending">Review</button></div>';
           if (counts.confirmed) html += '<div class="todo-item"><span><strong>' + counts.confirmed + "</strong> confirmed order" + (counts.confirmed > 1 ? "s" : "") + ' to pack &amp; ship</span><button class="ghost-btn" type="button" data-goto-filter="confirmed">Review</button></div>';
-          if (counts.shipped) html += '<div class="todo-item"><span><strong>' + counts.shipped + "</strong> order" + (counts.shipped > 1 ? "s" : "") + ' out for delivery</span><button class="ghost-btn" type="button" data-goto-filter="shipped">Track</button></div>';
+          if (counts.shipped) html += '<div class="todo-item"><span><strong>' + counts.shipped + "</strong> order" + (counts.shipped > 1 ? "s" : "") + ' out for delivery</span><button class="action-btn" type="button" data-goto-filter="shipped">TRACK</button></div>';
           if (!html) html = '<p style="margin:0;color:var(--dash-muted);">All caught up — no orders waiting on you.</p>';
           document.getElementById("todoList").innerHTML = html;
         }
@@ -3916,7 +3916,7 @@
           actions += '<button class="ghost-btn" type="button" data-order-open="' + o.id + '">Details</button>';
           return '<div class="order-row">' +
             '<span class="order-id-block"><button class="order-id" type="button" data-order-open="' + o.id + '">#' + o.id + '</button><span class="order-id-date">' + orderDate(o) + " · " + escHtml(o.time) + "</span></span>" +
-            '<span class="order-main"><strong>' + escHtml(o.customer) + '</strong><span class="ord-sub">' + escHtml(o.city) + " · " + escHtml(orderItemsShort(o)) + "</span></span>" +
+            '<span class="order-main"><strong>' + escHtml(o.customer) + '</strong><span class="ord-sub">' + escHtml(o.city) + " · " + escHtml(orderItemsShort(o)) + (o.tracking ? " · " + escHtml(o.courier || "Courier") + " " + escHtml(o.tracking) : "") + "</span></span>" +
             '<span class="order-right"><span class="order-total">' + fmt(orderTotal(o)) + '</span><span class="pill pill-' + o.status + '">' + statusLabels[o.status] + '</span><span class="order-actions">' + actions + "</span></span></div>";
         }
 
