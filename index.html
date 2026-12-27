@@ -266,7 +266,8 @@
       html[data-route="privacy"] #privacyPage,
       html[data-route="disclaimerpage"] #disclaimerPage,
       html[data-route="shipping"] #shippingPage,
-      html[data-route="returns"] #returnsPage { display: block; }
+      html[data-route="returns"] #returnsPage,
+      html[data-route="track"] #trackPage { display: block; }
       html[data-route="contact"] #shopView,
       html[data-route="contact"] #prolan,
       html[data-route="contact"] #maxpower,
@@ -290,7 +291,18 @@
       html[data-route="returns"] #shopView,
       html[data-route="returns"] #prolan,
       html[data-route="returns"] #maxpower,
-      html[data-route="returns"] .product { display: none !important; }
+      html[data-route="returns"] .product,
+      html[data-route="track"] #shopView,
+      html[data-route="track"] #prolan,
+      html[data-route="track"] #maxpower,
+      html[data-route="track"] .product { display: none !important; }
+      .track-box { max-width: 42rem; background: var(--cream-card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.2rem; margin: 1.2rem 0; }
+      .track-grid { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
+      @media (min-width: 700px) { .track-grid { grid-template-columns: 15rem 1fr; } }
+      .track-box label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+      .track-box select, .track-box input { width: 100%; font: inherit; padding: 0.8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink); }
+      .track-submit { width: 100%; margin-top: 1rem; border: none; cursor: pointer; font: inherit; font-size: 1.05rem; font-weight: 800; padding: 0.9rem; border-radius: 12px; background: var(--green-800); color: #fff; }
+      .track-note { margin-top: 0.8rem; color: var(--muted); }
       .info-page h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); color: var(--green-950); margin-bottom: 0.4rem; }
       @media (prefers-color-scheme: dark) { .info-page h1 { color: var(--ink); } }
       .info-page .last-updated { color: var(--muted); font-style: italic; margin: 0 0 1.2rem; }
@@ -1037,7 +1049,7 @@
         var q = window.location.search || "";
         var dash = h === "#dashboard" || h === "#seller" || h === "#login" || /[?&](dashboard|seller|login)([=&]|$)/.test(q);
         document.documentElement.setAttribute("data-auth", "locked");
-        document.documentElement.setAttribute("data-route", h === "#prolan" ? "prolan" : h === "#maxpower" ? "maxpower" : h === "#contact" ? "contact" : h === "#terms" ? "terms" : h === "#privacy" ? "privacy" : h === "#disclaimer-page" ? "disclaimerpage" : h === "#shipping" ? "shipping" : h === "#returns" ? "returns" : dash ? "dashboard" : "shop");
+        document.documentElement.setAttribute("data-route", h === "#prolan" ? "prolan" : h === "#maxpower" ? "maxpower" : h === "#contact" ? "contact" : h === "#terms" ? "terms" : h === "#privacy" ? "privacy" : h === "#disclaimer-page" ? "disclaimerpage" : h === "#shipping" ? "shipping" : h === "#returns" ? "returns" : h === "#track" ? "track" : dash ? "dashboard" : "shop");
       })();
       // Hard entry point for the Seller Dashboard, defined before the main
       // script so the header link's inline onclick always has a real
@@ -1241,6 +1253,7 @@
         </a>
         <nav class="header-nav" aria-label="Store">
           <a class="nav-link" href="#shop">Shop</a>
+          <a class="nav-link" href="#track">Track order</a>
           <button class="cart-btn" id="cartBtn" type="button" aria-label="View cart">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
             Cart <span class="cart-count" id="cartCount">0</span>
@@ -1718,6 +1731,35 @@
           </div>
         </div>
         <p class="disclaimer">Max Power is a food supplement, not a medicine. It is not intended to diagnose, treat, cure or prevent any disease, and this page is not medical advice. If you have a medical condition or take prescribed medication, please speak to your doctor before use.</p>
+      </section>
+
+      <!-- ================= TRACK PARCEL ================= -->
+      <section class="info-page" id="trackPage">
+        <a class="back-link" href="#shop"><span aria-hidden="true">←</span> Back to shop</a>
+        <h1>Track Your Parcel</h1>
+        <p>Select your courier and enter the tracking / CN / article number we sent you after dispatch. Tracking opens on the courier's official website.</p>
+        <p lang="ur" dir="rtl">اپنا کورئیر منتخب کریں اور ٹریکنگ نمبر لکھیں۔ پارسل کی معلومات کورئیر کی آفیشل ویب سائٹ پر کھلیں گی۔</p>
+        <form class="track-box" id="courierTrackForm">
+          <div class="track-grid">
+            <div>
+              <label for="trackCourier">Courier</label>
+              <select id="trackCourier" required>
+                <option value="GPO">GPO — Pakistan Post</option>
+                <option value="TCS">TCS</option>
+                <option value="Leopards">Leopards Courier</option>
+                <option value="PostEx">PostEx</option>
+                <option value="Trax">Trax / Sonic</option>
+              </select>
+            </div>
+            <div>
+              <label for="trackNumber">Tracking number</label>
+              <input id="trackNumber" type="text" required autocomplete="off" placeholder="Enter tracking / CN / article number" />
+            </div>
+          </div>
+          <button class="track-submit" type="submit">TRACK PARCEL</button>
+          <p class="track-note" id="trackNote" role="status">No tracking number yet? Call or WhatsApp <a href="tel:+923086244791">0308-6244791</a>.</p>
+        </form>
+        <div class="info-notice"><strong>Important:</strong> Never pay money through a tracking link, SMS, or call to release your parcel. For GPO / Pakistan Post, use only the official ep.gov.pk tracking page opened by this button.</div>
       </section>
 
       <!-- ================= CONTACT US ================= -->
@@ -2221,7 +2263,7 @@
         <p class="modal-sub" id="shipSub">Enter the courier tracking number for this parcel.</p>
         <form id="shipForm" novalidate>
           <div class="dash-form-grid">
-            <div class="dash-field"><label for="sf-courier">Courier</label><select id="sf-courier"><option>TCS</option><option>Leopards</option><option>PostEx</option><option>Trax</option><option>Other</option></select></div>
+            <div class="dash-field"><label for="sf-courier">Courier</label><select id="sf-courier"><option>TCS</option><option>GPO</option><option>Leopards</option><option>PostEx</option><option>Trax</option><option>Other</option></select></div>
             <div class="dash-field"><label for="sf-tracking">Tracking number <span class="req">*</span></label><input id="sf-tracking" type="text" required placeholder="e.g. TCS-784512963" /></div>
             <div class="dash-field"><label>Shipment booking — already inside Product Cost</label><div class="info-box" id="sf-shipinfo" style="margin-top:0;">—</div><div class="hint">Booking is one part of this product's TOTAL Product Cost, so it is already counted in the profit math — it is not charged again here. To change the booking part for this order only, use Orders → Details → “Adjust costs &amp; price — this order only”.</div></div>
           </div>
@@ -2300,6 +2342,7 @@
             <ul>
               <li data-product-link-item="prolan"><a href="#prolan" data-product-link="prolan">PROLAN — Rs 2,999</a></li>
               <li data-product-link-item="maxpower"><a href="#maxpower" data-product-link="maxpower">Max Power — Rs 4,000</a></li>
+              <li><a href="#track">Track your parcel</a></li>
               <li><a href="#shipping">Shipping Policy</a></li>
               <li><a href="#returns">Returns &amp; Refunds</a></li>
               <li><a href="#contact">Contact Us</a></li>
@@ -2489,6 +2532,7 @@
           if (h === "#disclaimer-page") return "disclaimerpage";
           if (h === "#shipping") return "shipping";
           if (h === "#returns") return "returns";
+          if (h === "#track") return "track";
           // A query signal (?dashboard / ?seller / ?login) is honoured on
           // the initial route decision only: some openings of this page
           // forward a query string but drop the "#dashboard" fragment, and
@@ -2605,6 +2649,7 @@
           if (id === "disclaimer-page") { e.preventDefault(); goToRoute("disclaimerpage"); return; }
           if (id === "shipping") { e.preventDefault(); goToRoute("shipping"); return; }
           if (id === "returns") { e.preventDefault(); goToRoute("returns"); return; }
+          if (id === "track") { e.preventDefault(); goToRoute("track"); return; }
           var sec = document.getElementById(id);
           if (sec && sec.classList && sec.classList.contains("product")) {
             e.preventDefault();
@@ -2641,6 +2686,22 @@
         [500, 1500].forEach(function (ms) { setTimeout(adoptLateDashboardSignal, ms); });
         window.addEventListener("focus", adoptLateDashboardSignal);
         document.addEventListener("visibilitychange", function () { if (!document.hidden) adoptLateDashboardSignal(); });
+
+        var courierTrackForm = document.getElementById("courierTrackForm");
+        if (courierTrackForm) courierTrackForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var courier = document.getElementById("trackCourier").value;
+          var number = document.getElementById("trackNumber").value.replace(/\s+/g, "");
+          var note = document.getElementById("trackNote");
+          if (!number) { if (note) note.textContent = "Please enter your tracking number."; return; }
+          var url = courierTrackUrl(courier, number);
+          var needsPaste = (courier === "GPO" || courier === "Leopards" || courier === "Trax");
+          if (needsPaste && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(number).catch(function () {});
+          }
+          if (note) note.textContent = needsPaste ? ("Tracking number copied: " + number + ". Paste it on the official " + courier + " tracking page.") : ("Opening official " + courier + " tracking for " + number + ".");
+          window.open(url, "_blank", "noopener");
+        });
 
         // ---- Owner login form, logout, and change password ----
         var ownerLoginForm = document.getElementById("ownerLoginForm");
@@ -2740,6 +2801,18 @@
           return price * qty;
         }
         function totalForItem(it) { return totalForQty(it.name, it.price, it.qty); }
+        function courierTrackUrl(courier, tracking) {
+          var n = String(tracking || "").replace(/\s+/g, "");
+          if (!n) return "";
+          var c = String(courier || "").toLowerCase();
+          if (c.indexOf("gpo") >= 0 || c.indexOf("pakistan post") >= 0) return "https://ep.gov.pk/track.asp";
+          if (c.indexOf("tcs") >= 0) return "https://www.tcsexpress.com/track/" + encodeURIComponent(n);
+          if (c.indexOf("leopard") >= 0) return "https://pk.leopardscourier.com/tracking";
+          if (c.indexOf("postex") >= 0) return "https://merchant.postex.pk/?cn=" + encodeURIComponent(n);
+          if (c.indexOf("trax") >= 0 || c.indexOf("sonic") >= 0) return "https://sonic.pk/tracking";
+          return "";
+        }
+        window.courierTrackUrl = courierTrackUrl;
 
         // ================= Supabase data layer (staging, 2026-12-04) =================
         // Optional cloud database for orders, product availability and
@@ -4065,7 +4138,7 @@
               '<p><span>Courier:</span> <strong>' + escHtml(o.courier || "TCS / Leopards") + '</strong></p>' +
               '<p><span>Tracking number:</span> <strong>' + escHtml(o.tracking) + '</strong></p>' +
               (o.shippedAt ? '<p><span>Shipped:</span> ' + escHtml(o.shippedAt) + '</p>' : "") +
-              '<p style="margin-top:0.5rem;"><button class="ghost-btn" type="button" data-edit-ship="' + o.id + '">Edit tracking</button></p></div>';
+              '<p style="margin-top:0.5rem;">' + (courierTrackUrl(o.courier, o.tracking) ? '<a class="ghost-btn" href="' + escHtml(courierTrackUrl(o.courier, o.tracking)) + '" target="_blank" rel="noopener">Track parcel</a> ' : '') + '<button class="ghost-btn" type="button" data-edit-ship="' + o.id + '">Edit tracking</button></p></div>';
           }
           var delBox = "";
           if (o.status === "delivered" && o.receiverName) {
